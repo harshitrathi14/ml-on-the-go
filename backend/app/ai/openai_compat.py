@@ -25,11 +25,14 @@ from .base import AIClient
 from ._helpers import (
     ANALYZE_SYSTEM,
     EXPLAIN_SYSTEM,
+    SUGGEST_SYSTEM,
     build_metadata,
     build_explain_payload,
+    build_suggest_payload,
     safe_parse,
     fallback_analysis,
     fallback_explain,
+    fallback_suggestions,
 )
 
 # Sensible defaults per provider
@@ -103,10 +106,22 @@ class OpenAICompatClient(AIClient):
         raw = self._call(prompt, EXPLAIN_SYSTEM)
         return safe_parse(raw, fallback_explain())
 
+    def suggest_features(
+        self,
+        business_type: str,
+        prediction_goal: str,
+        current_fields: List[str],
+        description: str = "",
+    ) -> dict:
+        payload = build_suggest_payload(business_type, prediction_goal, current_fields, description)
+        prompt = f"Suggest additional data fields for this business:\n\n{json.dumps(payload, indent=2)}"
+        raw = self._call(prompt, SUGGEST_SYSTEM)
+        return safe_parse(raw, fallback_suggestions())
+
     def _call(self, user_prompt: str, system_prompt: str) -> str:
         response = self._client.chat.completions.create(
             model=self._model,
-            max_tokens=1024,
+            max_tokens=2048,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},

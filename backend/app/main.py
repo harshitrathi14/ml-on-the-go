@@ -81,6 +81,28 @@ class ExplainResponse(BaseModel):
     recommendations: List[str]
 
 
+class SuggestFeaturesRequest(BaseModel):
+    business_type: str = Field(..., min_length=2, max_length=100)
+    prediction_goal: str = Field(..., min_length=2, max_length=200)
+    current_fields: List[str] = Field(default_factory=list)
+    description: str = Field(default="", max_length=500)
+
+
+class SuggestedField(BaseModel):
+    field_name: str
+    data_type: str
+    description: str
+    business_rationale: str
+    priority: str
+    example_values: List[str]
+
+
+class SuggestFeaturesResponse(BaseModel):
+    suggested_fields: List[SuggestedField]
+    data_collection_tips: List[str]
+    overall_advice: str
+
+
 class ReportRequest(BaseModel):
     leaderboard: List[dict]
     results: List[dict]
@@ -238,6 +260,34 @@ async def explain(request: ExplainRequest) -> ExplainResponse:
         dataset_summary=request.dataset_summary,
     )
     return ExplainResponse(**result)
+
+
+@app.post("/suggest-features", response_model=SuggestFeaturesResponse)
+async def suggest_features(request: SuggestFeaturesRequest) -> SuggestFeaturesResponse:
+    result = _ai_client.suggest_features(
+        business_type=request.business_type,
+        prediction_goal=request.prediction_goal,
+        current_fields=request.current_fields,
+        description=request.description,
+    )
+    # Normalise suggested_fields to SuggestedField objects
+    fields = []
+    for f in result.get("suggested_fields", []):
+        fields.append(
+            SuggestedField(
+                field_name=f.get("field_name", "unknown"),
+                data_type=f.get("data_type", "text"),
+                description=f.get("description", ""),
+                business_rationale=f.get("business_rationale", ""),
+                priority=f.get("priority", "low"),
+                example_values=[str(v) for v in f.get("example_values", [])],
+            )
+        )
+    return SuggestFeaturesResponse(
+        suggested_fields=fields,
+        data_collection_tips=result.get("data_collection_tips", []),
+        overall_advice=result.get("overall_advice", ""),
+    )
 
 
 # ---------------------------------------------------------------------------

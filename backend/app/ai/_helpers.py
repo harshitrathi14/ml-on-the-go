@@ -60,6 +60,31 @@ Rules:
 - recommendations: exactly 3 actionable next steps.
 - Return ONLY the JSON object. No extra text."""
 
+SUGGEST_SYSTEM = """You are an expert data strategist helping small business owners collect the right data for machine learning.
+Given a business type, prediction goal, and list of currently tracked fields, suggest additional data fields they should start collecting.
+Return ONLY a valid JSON object — no prose, no markdown fences.
+The JSON must conform exactly to this schema:
+{
+  "suggested_fields": [
+    {
+      "field_name": "<snake_case name>",
+      "data_type": "number" | "date" | "text" | "boolean" | "category",
+      "description": "<plain English description of the field>",
+      "business_rationale": "<why this field helps predict the goal>",
+      "priority": "high" | "medium" | "low",
+      "example_values": ["<example1>", "<example2>", "<example3>"]
+    }
+  ],
+  "data_collection_tips": ["<tip1>", "<tip2>", "<tip3>"],
+  "overall_advice": "<2-3 sentence summary of the data strategy>"
+}
+Rules:
+- Suggest 5-10 fields that are NOT already in the current_fields list.
+- Priority "high": directly predicts the outcome; "medium": useful signal; "low": nice-to-have.
+- Keep descriptions clear enough for a non-technical business owner.
+- data_collection_tips: exactly 3 practical tips for collecting this data.
+- Return ONLY the JSON object. No extra text."""
+
 # ---------------------------------------------------------------------------
 # Metadata / payload builders
 # ---------------------------------------------------------------------------
@@ -178,6 +203,61 @@ def fallback_explain() -> dict:
             "Compare AUC scores across splits.",
             "Investigate any large train/test performance gaps.",
         ],
+    }
+
+
+def fallback_suggestions() -> dict:
+    return {
+        "suggested_fields": [
+            {
+                "field_name": "recency_days",
+                "data_type": "number",
+                "description": "Days since the customer last interacted or purchased",
+                "business_rationale": "Recency is one of the strongest predictors in most business models",
+                "priority": "high",
+                "example_values": ["3", "14", "60"],
+            },
+            {
+                "field_name": "total_spend_last_90d",
+                "data_type": "number",
+                "description": "Total amount spent by the customer in the last 90 days",
+                "business_rationale": "Spending trends reveal customer engagement and loyalty",
+                "priority": "high",
+                "example_values": ["1200", "450", "0"],
+            },
+            {
+                "field_name": "visit_count_last_30d",
+                "data_type": "number",
+                "description": "Number of visits or transactions in the last 30 days",
+                "business_rationale": "Frequency signals active vs lapsing customers",
+                "priority": "medium",
+                "example_values": ["8", "2", "0"],
+            },
+        ],
+        "data_collection_tips": [
+            "Start with timestamps on every transaction — date and time unlock recency and frequency features automatically.",
+            "Record a customer or member ID on every entry so you can aggregate history per person.",
+            "Even a simple 'source' column (walk-in, referral, online) adds useful segmentation signal.",
+        ],
+        "overall_advice": (
+            "AI field suggestions are unavailable right now. "
+            "The fields above are universal signals that work across most business types. "
+            "Configure an AI provider (Claude, OpenAI, Gemini) for personalised recommendations."
+        ),
+    }
+
+
+def build_suggest_payload(
+    business_type: str,
+    prediction_goal: str,
+    current_fields: List[str],
+    description: str,
+) -> Dict[str, Any]:
+    return {
+        "business_type": business_type,
+        "prediction_goal": prediction_goal,
+        "description": description,
+        "current_fields": current_fields,
     }
 
 

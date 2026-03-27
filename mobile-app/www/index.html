@@ -308,6 +308,64 @@
         .collapsible-arrow.open { transform: rotate(180deg); }
         .collapsible-body { overflow: hidden; max-height: 0; transition: max-height .35s ease; }
         .collapsible-body.open { max-height: 600px; }
+
+        /* ---- AI Data Advisor ---- */
+        .advisor-form { display: flex; flex-direction: column; gap: 10px; }
+        .advisor-form textarea {
+            width: 100%; padding: 11px; border-radius: 8px;
+            border: 1px solid rgba(255,255,255,.2);
+            background: rgba(0,0,0,.3); color: var(--text-primary);
+            font-size: 13px; font-family: inherit; resize: vertical; min-height: 60px;
+        }
+        .advisor-form textarea:focus { outline: none; border-color: var(--aqua); }
+        .suggest-result { margin-top: 12px; }
+        .suggest-field-item {
+            background: rgba(0,0,0,.2); border-radius: 10px; padding: 12px;
+            margin-bottom: 8px; border-left: 3px solid var(--aqua);
+        }
+        .suggest-field-item.priority-high   { border-left-color: var(--coral); }
+        .suggest-field-item.priority-medium { border-left-color: var(--gold); }
+        .suggest-field-item.priority-low    { border-left-color: rgba(255,255,255,.3); }
+        .sug-header { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+        .sug-name { font-size: 13px; font-weight: 700; color: var(--text-primary); font-family: monospace; }
+        .sug-type { font-size: 10px; background: rgba(255,255,255,.1); color: var(--text-secondary);
+                    padding: 2px 7px; border-radius: 999px; }
+        .sug-priority-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-left: auto; }
+        .badge-high   { background: rgba(255,111,89,.2); color: var(--coral); }
+        .badge-medium { background: rgba(255,203,60,.2); color: var(--gold); }
+        .badge-low    { background: rgba(255,255,255,.08); color: var(--text-secondary); }
+        .sug-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 3px; }
+        .sug-rationale { font-size: 11px; color: rgba(255,255,255,.45); line-height: 1.4; font-style: italic; }
+        .sug-examples { font-size: 11px; color: var(--aqua); margin-top: 3px; }
+        .suggest-tips { background: rgba(61,214,198,.07); border: 1px solid rgba(61,214,198,.2);
+                        border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+        .suggest-tips h3 { font-size: 11px; color: var(--aqua); text-transform: uppercase;
+                           letter-spacing: .05em; margin-bottom: 6px; }
+        .suggest-tips li { font-size: 12px; color: var(--text-secondary); line-height: 1.55; padding: 2px 0; }
+        .suggest-advice { font-size: 13px; color: var(--text-secondary); line-height: 1.6;
+                          background: rgba(0,0,0,.2); border-radius: 8px; padding: 10px; margin-bottom: 12px; }
+
+        /* ---- Learn screen ---- */
+        .learn-section { margin-bottom: 18px; }
+        .learn-section h3 { font-size: 14px; font-weight: 700; color: var(--aqua);
+                            margin-bottom: 10px; padding-bottom: 6px;
+                            border-bottom: 1px solid rgba(61,214,198,.2); }
+        .learn-q { font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+        .learn-a { font-size: 12px; color: var(--text-secondary); line-height: 1.65; margin-bottom: 12px; }
+        .model-learn-item { background: rgba(0,0,0,.2); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+        .model-learn-header { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+        .model-learn-icon { font-size: 20px; }
+        .model-learn-name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+        .model-learn-tag { font-size: 10px; background: rgba(61,214,198,.15); color: var(--aqua);
+                           padding: 2px 8px; border-radius: 999px; margin-left: auto; }
+        .model-learn-body { font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+        .good-data-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
+        .good-data-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+        .good-data-text { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+        .good-data-text strong { color: var(--text-primary); }
+        .metric-explainer { background: rgba(0,0,0,.2); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+        .metric-explainer-title { font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
+        .metric-explainer-body { font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
     </style>
 </head>
 <body>
@@ -729,6 +787,60 @@
         </div>
     </div>
 
+    <!-- AI Data Advisor -->
+    <div class="card">
+        <h2>🤖 AI Data Advisor</h2>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;line-height:1.6">
+            Tell us about your business and the outcome you want to predict. AI will analyse what you already track and suggest additional fields to collect — before you even upload a file.
+        </p>
+        <div class="advisor-form">
+            <div class="input-group" style="margin-bottom:0">
+                <label>Business type</label>
+                <select id="advisorBizType" style="margin-top:4px">
+                    <option value="">— select —</option>
+                    <option value="gym">🏋️ Gym / Fitness centre</option>
+                    <option value="café">☕ Café / Coffee shop</option>
+                    <option value="bakery">🍰 Home baker / Bakery</option>
+                    <option value="restaurant">🍽️ Restaurant / Food outlet</option>
+                    <option value="retail shop">🛒 Retail shop / Kirana store</option>
+                    <option value="tuition centre">📚 Tuition / Coaching centre</option>
+                    <option value="street vendor">🍢 Street vendor / Chaat stall</option>
+                    <option value="loan / finance">💳 Loan / Finance / Credit</option>
+                    <option value="other">🏢 Other</option>
+                </select>
+            </div>
+            <div class="input-group" style="margin-bottom:0">
+                <label>What outcome do you want to predict?</label>
+                <input type="text" id="advisorGoal" placeholder="e.g. which members will drop out, which items will sell out today"
+                       style="margin-top:4px;font-size:13px">
+            </div>
+            <div class="input-group" style="margin-bottom:0">
+                <label>Fields you already track (comma-separated, optional)</label>
+                <textarea id="advisorFields" placeholder="e.g. member_id, checkin_date, membership_type, trainer_sessions"></textarea>
+            </div>
+            <button class="btn btn-purple" id="advisorBtn" onclick="getFieldSuggestions()" style="margin-top:4px">
+                ✨ Suggest Fields to Collect
+            </button>
+            <div class="loading" id="advisorLoading">
+                <div class="spinner"></div>
+                <p>Analysing your business context…</p>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="advisorResult" class="suggest-result hidden">
+            <div id="advisorAdvice" class="suggest-advice"></div>
+            <div id="advisorTips" class="suggest-tips hidden">
+                <h3>📋 Data Collection Tips</h3>
+                <ul id="advisorTipsList" style="padding-left:16px"></ul>
+            </div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">
+                Suggested fields to start collecting
+            </div>
+            <div id="advisorFields_list"></div>
+        </div>
+    </div>
+
     <!-- Step 2: File picker -->
     <div class="card">
         <h2>Step 1 — Choose Your File</h2>
@@ -962,6 +1074,138 @@
     </div>
 </div>
 
+<!-- ===================== SCREEN: LEARN ===================== -->
+<div class="screen" id="screen-learn">
+
+    <div class="card">
+        <h2>📖 What is Machine Learning?</h2>
+        <div class="learn-section">
+            <div class="learn-q">In plain English?</div>
+            <div class="learn-a">Machine learning is pattern recognition at scale. You show a computer hundreds of past examples ("when these things happened, this outcome occurred"), and it learns the rules automatically — then applies those rules to new data it's never seen before.</div>
+
+            <div class="learn-q">What kind of problem does this app solve?</div>
+            <div class="learn-a">This app solves <strong style="color:var(--aqua)">binary classification</strong> — predicting which of two outcomes will happen. Will this gym member drop out? Will this item sell today? Will this customer churn? The answer is always yes or no.</div>
+
+            <div class="learn-q">Do I need to understand the maths?</div>
+            <div class="learn-a">No. You need to understand your business. You know which customers behaved which way. The app figures out the mathematical pattern. You act on the result.</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📊 What makes good data?</h2>
+        <div class="learn-section">
+            <div class="good-data-row">
+                <div class="good-data-icon">✅</div>
+                <div class="good-data-text"><strong>At least 100 rows</strong> — the more the better. 500+ rows gives reliable patterns; 5,000+ rows gives highly accurate predictions.</div>
+            </div>
+            <div class="good-data-row">
+                <div class="good-data-icon">✅</div>
+                <div class="good-data-text"><strong>A clear outcome column</strong> — one column that records what actually happened: 1/0, yes/no, churned/active, sold/not_sold. This is what the model learns to predict.</div>
+            </div>
+            <div class="good-data-row">
+                <div class="good-data-icon">✅</div>
+                <div class="good-data-text"><strong>Both outcomes in the data</strong> — you need examples of both "yes" and "no". A dataset with 95% yes and 5% no is harder to learn from than a balanced one.</div>
+            </div>
+            <div class="good-data-row">
+                <div class="good-data-icon">✅</div>
+                <div class="good-data-text"><strong>Variables that happened before the outcome</strong> — don't include information that was only available after the event. The model should only see what you'd know at prediction time.</div>
+            </div>
+            <div class="good-data-row">
+                <div class="good-data-icon">⚠️</div>
+                <div class="good-data-text"><strong>ID columns are ignored automatically</strong> — member_id, order_id, phone numbers carry no predictive signal. The app detects and drops them for you.</div>
+            </div>
+            <div class="good-data-row">
+                <div class="good-data-icon">⚠️</div>
+                <div class="good-data-text"><strong>Missing values are fine</strong> — up to ~30% missing per column is handled automatically. More than that and the column is flagged as a quality issue.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🤖 The 5 models — explained</h2>
+        <div class="learn-section">
+            <div class="model-learn-item">
+                <div class="model-learn-header">
+                    <span class="model-learn-icon">📐</span>
+                    <div class="model-learn-name">Logistic Regression</div>
+                    <div class="model-learn-tag">Interpretable</div>
+                </div>
+                <div class="model-learn-body">The simplest model. It draws the best straight line (or plane) through your data to separate the two outcomes. Fast to train, easy to explain to anyone, and often surprises with competitive accuracy. Think of it as a weighted scorecard.</div>
+            </div>
+            <div class="model-learn-item">
+                <div class="model-learn-header">
+                    <span class="model-learn-icon">🌲</span>
+                    <div class="model-learn-name">Random Forest</div>
+                    <div class="model-learn-tag">Robust</div>
+                </div>
+                <div class="model-learn-body">Builds hundreds of decision trees — like a crowd of experts each looking at a random slice of your data — then takes a majority vote. Great at capturing non-linear relationships: "members who visit less than 3 times a month AND changed from annual to monthly → high risk."</div>
+            </div>
+            <div class="model-learn-item">
+                <div class="model-learn-header">
+                    <span class="model-learn-icon">🔼</span>
+                    <div class="model-learn-name">Gradient Boosting</div>
+                    <div class="model-learn-tag">Accurate</div>
+                </div>
+                <div class="model-learn-body">Trains trees in sequence — each one learns from the mistakes of the previous one. Slower to train but often more accurate than Random Forest. The classic choice in data science competitions before XGBoost arrived.</div>
+            </div>
+            <div class="model-learn-item">
+                <div class="model-learn-header">
+                    <span class="model-learn-icon">⚡</span>
+                    <div class="model-learn-name">XGBoost</div>
+                    <div class="model-learn-tag">Champion</div>
+                </div>
+                <div class="model-learn-body">An optimised, high-speed version of gradient boosting. Adds regularisation (a penalty that prevents over-relying on one variable), handles missing values natively, and is the most common winner in tabular data competitions worldwide.</div>
+            </div>
+            <div class="model-learn-item">
+                <div class="model-learn-header">
+                    <span class="model-learn-icon">💡</span>
+                    <div class="model-learn-name">LightGBM</div>
+                    <div class="model-learn-tag">Fast Champion</div>
+                </div>
+                <div class="model-learn-body">Microsoft's gradient boosting algorithm — up to 10× faster than XGBoost on large datasets, and often matches or beats it on accuracy. Preferred for datasets with thousands of rows or hundreds of features.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📏 How to read the results</h2>
+        <div class="learn-section">
+            <div class="metric-explainer">
+                <div class="metric-explainer-title">ROC-AUC (Area Under the Curve)</div>
+                <div class="metric-explainer-body">The most important number. Measures how well the model separates "yes" from "no" outcomes across all possible thresholds. <strong style="color:var(--aqua)">0.5 = random guessing · 0.7 = decent · 0.8 = good · 0.9+ = excellent.</strong> A value of 1.0 is suspicious — check for data leakage.</div>
+            </div>
+            <div class="metric-explainer">
+                <div class="metric-explainer-title">KS Statistic (Kolmogorov-Smirnov)</div>
+                <div class="metric-explainer-body">Maximum separation between the cumulative distributions of positive and negative outcomes. Popular in financial risk and credit scoring. Higher is better. <strong style="color:var(--aqua)">Above 0.3 is good; above 0.5 is strong.</strong></div>
+            </div>
+            <div class="metric-explainer">
+                <div class="metric-explainer-title">Gini Coefficient</div>
+                <div class="metric-explainer-body">Simply 2 × AUC − 1. Ranges from 0 (random) to 1 (perfect). Used heavily in banking and insurance. A Gini of 0.6 = AUC of 0.8.</div>
+            </div>
+            <div class="metric-explainer">
+                <div class="metric-explainer-title">Train / Test / OOT / ETRC splits</div>
+                <div class="metric-explainer-body"><strong style="color:var(--text-primary)">Train (60%)</strong>: what the model learns from. <strong style="color:var(--text-primary)">Test (20%)</strong>: unseen data to validate during training. <strong style="color:var(--text-primary)">OOT (10%)</strong>: simulates future data — if AUC drops significantly here, the model may not hold up over time. <strong style="color:var(--text-primary)">ETRC (10%)</strong>: economic stress test with the hardest examples.</div>
+            </div>
+            <div class="metric-explainer">
+                <div class="metric-explainer-title">Feature Importance</div>
+                <div class="metric-explainer-body">Which variables did the model find most predictive? High importance = the model relied on this column a lot. If a high-importance column surprises you, investigate — it might be a data leak or a genuinely surprising insight about your business.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>💡 Tips for better predictions</h2>
+        <div class="learn-section">
+            <div class="good-data-row"><div class="good-data-icon">1️⃣</div><div class="good-data-text"><strong>More data beats fancier models.</strong> Doubling your row count usually improves accuracy more than switching from Random Forest to XGBoost.</div></div>
+            <div class="good-data-row"><div class="good-data-icon">2️⃣</div><div class="good-data-text"><strong>Recency is almost always powerful.</strong> "Days since last visit / order / payment" is one of the highest-signal features across nearly every business type.</div></div>
+            <div class="good-data-row"><div class="good-data-icon">3️⃣</div><div class="good-data-text"><strong>Feature engineering matters.</strong> Instead of raw date, compute "days since last purchase" or "visits this month vs last month." Derived features often outperform raw ones.</div></div>
+            <div class="good-data-row"><div class="good-data-icon">4️⃣</div><div class="good-data-text"><strong>Investigate high-importance surprises.</strong> If "customer_phone" appears in the top features, you have a data leak — it's a unique ID, not a real signal.</div></div>
+            <div class="good-data-row"><div class="good-data-icon">5️⃣</div><div class="good-data-text"><strong>OOT AUC is the one that matters.</strong> A model that performs well on OOT (out-of-time) data will work in the real world. A model that only performs well on Train is overfit and will disappoint you.</div></div>
+        </div>
+    </div>
+
+</div>
+
 <!-- ===================== BOTTOM NAV ===================== -->
 <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home"    onclick="switchScreen('home')">
@@ -975,6 +1219,9 @@
     </button>
     <button class="nav-item"        id="nav-report"  onclick="switchScreen('report')">
         <span class="nav-icon">📄</span><span>Report</span>
+    </button>
+    <button class="nav-item"        id="nav-learn"   onclick="switchScreen('learn')">
+        <span class="nav-icon">📖</span><span>Learn</span>
     </button>
 </nav>
 
@@ -1516,6 +1763,94 @@ async function mobileDownloadReport(format) {
         htmlBtn.disabled = false;
         pdfBtn.disabled  = false;
     }
+}
+
+// ============================================================
+// AI Data Advisor — suggest fields to collect
+// ============================================================
+async function getFieldSuggestions() {
+    const bizType = document.getElementById('advisorBizType').value;
+    const goal    = document.getElementById('advisorGoal').value.trim();
+    if (!bizType || !goal) {
+        alert('Please select a business type and enter what you want to predict.');
+        return;
+    }
+    const fieldsRaw = document.getElementById('advisorFields').value.trim();
+    const currentFields = fieldsRaw
+        ? fieldsRaw.split(',').map(f => f.trim()).filter(Boolean)
+        : [];
+
+    const btn = document.getElementById('advisorBtn');
+    const loading = document.getElementById('advisorLoading');
+    btn.disabled = true;
+    loading.classList.add('active');
+    document.getElementById('advisorResult').classList.add('hidden');
+
+    try {
+        const res = await fetch(`${_serverUrl}/suggest-features`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                business_type:   bizType,
+                prediction_goal: goal,
+                current_fields:  currentFields,
+                description:     '',
+            }),
+        });
+        if (!res.ok) {
+            const e = await res.json().catch(() => ({ detail: res.statusText }));
+            throw new Error(e.detail);
+        }
+        const data = await res.json();
+        _renderFieldSuggestions(data);
+    } catch (e) {
+        alert('Suggestion failed: ' + e.message);
+    } finally {
+        btn.disabled = false;
+        loading.classList.remove('active');
+    }
+}
+
+function _renderFieldSuggestions(data) {
+    const result = document.getElementById('advisorResult');
+    result.classList.remove('hidden');
+
+    // Overall advice
+    document.getElementById('advisorAdvice').textContent = data.overall_advice || '';
+
+    // Tips
+    const tips = data.data_collection_tips || [];
+    const tipsEl = document.getElementById('advisorTips');
+    const tipsList = document.getElementById('advisorTipsList');
+    if (tips.length) {
+        tipsEl.classList.remove('hidden');
+        tipsList.innerHTML = tips.map(t => `<li>${t}</li>`).join('');
+    } else {
+        tipsEl.classList.add('hidden');
+    }
+
+    // Field list
+    const fieldsEl = document.getElementById('advisorFields_list');
+    const fields = data.suggested_fields || [];
+    if (!fields.length) {
+        fieldsEl.innerHTML = '<p style="color:var(--text-secondary);font-size:13px">No suggestions returned.</p>';
+        return;
+    }
+    fieldsEl.innerHTML = fields.map(f => {
+        const pClass = `priority-${f.priority}`;
+        const bClass = `badge-${f.priority}`;
+        const exs = (f.example_values || []).join(', ');
+        return `<div class="suggest-field-item ${pClass}">
+            <div class="sug-header">
+                <span class="sug-name">${f.field_name}</span>
+                <span class="sug-type">${f.data_type}</span>
+                <span class="sug-priority-badge ${bClass}">${f.priority}</span>
+            </div>
+            <div class="sug-desc">${f.description}</div>
+            <div class="sug-rationale">${f.business_rationale}</div>
+            ${exs ? `<div class="sug-examples">e.g. ${exs}</div>` : ''}
+        </div>`;
+    }).join('');
 }
 
 // ============================================================
