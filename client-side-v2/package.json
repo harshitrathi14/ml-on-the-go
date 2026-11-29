@@ -1,0 +1,21 @@
+{
+  "name": "ml-on-the-go-workbench",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "jose": "6.2.18",
+    "onnxruntime-web": "1.31.1",
+    "pyodide": "314.0.8",
+    "read-excel-file": "9.3.20"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

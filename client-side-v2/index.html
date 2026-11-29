@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172a28">
+  <title>Explore your spreadsheet · ML on the Go</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAbUlEQVR4nGNgwAGuvOv4T02Myx6aWkqSY+hlOVZH0NtyDEcMWwdI6GihYKwOoKUPCTkA7IhRBwwpBxBj4KgDRh0wIA4gVXzUAQQdQC2LRh0w6oBRB1C9HKAFHt6t4qHjgAHvmg2KzimtHYPLHgBLDOnfZOjU2gAAAABJRU5ErkJggg==">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>ML on the Go</span>
+      </div>
+      <div class="masthead-actions">
+        <button id="guide-open" class="button guide-open" type="button" aria-haspopup="dialog" aria-controls="user-guide">How to use it</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <div class="intro">
+      <div>
+        <h1>What can I learn from my spreadsheet?</h1>
+        <p>Find out when customers spend more, which bills tend to be late, or where your household spending goes.</p>
+      </div>
+    </div>
+    <div class="tab-list" role="tablist" aria-label="Your spreadsheet">
+      <button class="tab" id="tab-train" type="button" role="tab" aria-selected="true" aria-controls="panel-train" data-tab="train">My spreadsheet</button>
+      <button class="tab" id="tab-report" type="button" role="tab" aria-selected="false" aria-controls="panel-report" data-tab="report" hidden>My findings</button>
+      <button class="tab" id="tab-score" type="button" role="tab" aria-selected="false" aria-controls="panel-score" data-tab="score" hidden>Check new entries</button>
+      <button class="tab" id="tab-chat" type="button" role="tab" aria-selected="false" aria-controls="panel-chat" data-tab="chat">Ask a question</button>
+    </div>
+    <div id="global-status" class="global-status status" role="status" aria-live="polite"></div>
+    <noscript><p class="notice">Turn on JavaScript in this browser to open your spreadsheet.</p></noscript>
+    <section id="panel-train" class="tab-panel" role="tabpanel" aria-labelledby="tab-train">
+      <section id="saved-result" class="card saved-result" hidden>
+        <div class="card-heading"><h2>Pick up where you left off</h2></div>
+        <p id="saved-result-text"></p>
+        <div class="action-row">
+          <button id="saved-open" type="button" class="button primary">Open my saved result</button>
+          <button id="saved-delete" type="button" class="button subtle">Delete the saved copy</button>
+        </div>
+        <p id="saved-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+      <details id="sheet-picker" class="sheet-picker" open>
+        <summary id="sheet-picker-label" hidden>Change spreadsheet or try another example</summary>
+        <div class="panel-grid starting-points">
+        <section class="card upload-card">
+          <div class="card-heading"><h2>Use my own spreadsheet</h2></div>
+          <p>Start with something you already keep, like a sales sheet, a grocery list with prices, or a trip log.</p>
+          <label class="drop-zone" id="train-drop" for="train-file">
+            <input class="file-input" id="train-file" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" aria-label="Choose your spreadsheet">
+            <span class="file-glyph" aria-hidden="true"><i></i></span>
+            <strong>Choose my spreadsheet</strong>
+            <span>Excel (.xlsx) or CSV</span>
+          </label>
+          <p class="file-caption" id="dataset-name"></p>
+          <p class="status error" id="file-feedback" role="status"></p>
+          <details class="privacy-note">
+            <summary><span class="privacy-icon" aria-hidden="true"></span> My file stays on this device</summary>
+            <div class="privacy-body">Your browser reads your file here. If you ask ChatGPT for help, you can see exactly which question and summary it would receive before you share them. Your account keeps track of paid and free uses.</div>
+          </details>
+          <details class="guide-details">
+            <summary>Help preparing a file</summary>
+            <p>Give each column a name, such as Date, Item or Amount. Put each sale, receipt or trip on its own row. For an Excel file with several sheets, choose the one you want to explore.</p>
+            <p>If you want to predict something, include what happened in the past. For late bills, add a “Paid late?” column with Yes or No. A column with a few answers, such as Paid, Late and Unpaid, works too: you choose the one answer to look for. Enter amounts as numbers and include the currency in a separate column if you use more than one.</p>
+            <pre id="training-format-preview" aria-label="Example spreadsheet format"></pre>
+            <button class="button secondary" type="button" id="training-template">Download an example CSV</button>
+            <details class="guide-details"><summary>More file options</summary>
+              <p>Use one row of unique column names. Save older .xls files as .xlsx or CSV. Excel formulas use their last saved result. Amounts such as ₹1,200 or 45% and dates such as 15/03/2025 or 15 Mar 2025 are read for you; a date like 03/04/2025 is read as day first unless the column shows otherwise. Keep IDs with leading zeroes as text.</p>
+              <button id="load-sample" type="button" class="button subtle">Try the customer example</button>
+              <button id="open-saved-method" type="button" class="button subtle">Use a saved prediction model</button>
+            </details>
+          </details>
+        </section>
+        <section class="card examples-card">
+          <div class="card-heading"><h2>Try an example first</h2></div>
+          <p>Pick a question. We’ll open a made-up spreadsheet and show you what it says.</p>
+          <div id="example-explorer"></div>
+        </section>
+      </div>
+      </details>
+      <section id="profile-card" class="card findings-preview" hidden>
+        <div class="card-heading"><h2 id="profile-heading" tabindex="-1">Here’s what your sheet shows</h2></div>
+        <p id="profile-summary" class="result-summary"></p>
+        <details id="clean-notes" class="guide-details clean-notes" hidden>
+          <summary id="clean-notes-label"></summary>
+          <ul id="clean-notes-list"></ul>
+          <button id="clean-flip" type="button" class="button secondary" hidden></button>
+        </details>
+        <div id="quick-insights" class="quick-insights" hidden></div>
+        <div id="trend-chart" hidden></div>
+        <section id="deep-file-intelligence" class="deep-intelligence" hidden></section>
+        <div class="action-row"><button type="button" class="button secondary" id="ask-about-file">Ask about this spreadsheet</button></div>
+        <details class="guide-details"><summary>See the columns and missing entries</summary>
+          <div id="profile-table" class="result-body scroll-box"></div>
+        </details>
+      </section>
+
+      <section class="card" id="prediction-setup-card" hidden>
+        <div class="card-heading"><h2 id="prediction-question">Which event would you like to see coming?</h2></div>
+        <p id="outcome-help" class="guide-feedback"></p>
+        <details id="outcome-choice" class="guide-details">
+          <summary id="outcome-choice-label">Choose a different event</summary>
+        <div class="form-grid guide-two">
+          <label class="field" for="target-column">Which column records what happened?
+            <select id="target-column"><option value="">Open a file first</option></select>
+          </label>
+          <label class="field" for="positive-label">Which answer counts as the event?
+            <select id="positive-label"><option value="">Choose an outcome column</option></select>
+          </label>
+        </div>
+        </details>
+        <details id="multi-outcome" class="guide-details" hidden>
+          <summary>My column has more than two answers</summary>
+          <p>Pick the column and the one answer you care about, such as “Late” in a payment status column. Every other answer is grouped together as “No”.</p>
+          <div class="form-grid guide-two">
+            <label class="field" for="multi-column">Column with several answers
+              <select id="multi-column"><option value="">Choose a column</option></select>
+            </label>
+            <label class="field" for="multi-label">Answer to look for
+              <select id="multi-label"><option value="">Choose a column first</option></select>
+            </label>
+          </div>
+          <div class="action-row">
+            <button id="multi-apply" type="button" class="button secondary">Look for this answer</button>
+            <span id="multi-status" class="status" role="status" aria-live="polite"></span>
+          </div>
+        </details>
+        <div id="model-run-card">
+          <div class="action-row">
+            <button id="train-button" type="button" class="button primary">Look for warning signs</button>
+            <button id="train-cancel" type="button" class="button secondary" hidden>Stop</button>
+            <span id="train-status" class="status" role="status" aria-live="polite"></span>
+          </div>
+          <progress id="train-progress" class="run-progress" max="1" value="0" aria-label="Progress of this check" hidden></progress>
+          <p id="prediction-allowance" class="hint"></p>
+        </div>
+        <details id="setup-review" class="guide-details"><summary>Review the event details or ask your own AI</summary>
+        <section class="setup-assist" aria-labelledby="setup-assist-heading">
+          <h3 id="setup-assist-heading">Suggested setup</h3>
+          <p id="setup-assist-help">Open a file to get an editable suggestion on this device. No account or API key is needed.</p>
+          <details class="site-tool-choice" id="setup-chatgpt-option">
+            <summary>Use my signed-in ChatGPT</summary>
+            <p id="setup-site-status" class="hint" role="status" aria-live="polite"></p>
+            <div id="setup-site-consent" hidden>
+              <span id="setup-prompt-label" class="prompt-label">Setup prompt available to this conversation</span>
+              <pre id="setup-site-prompt" aria-labelledby="setup-prompt-label" tabindex="0"></pre>
+              <label class="draft-select" for="setup-site-allow">
+                <input type="checkbox" id="setup-site-allow">Allow ChatGPT to read this prompt and suggest a setup
+              </label>
+              <p id="setup-site-next" class="guide-feedback" hidden>In this ChatGPT conversation, ask “Suggest my prediction setup.” Its suggestions will appear here for you to review.</p>
+            </div>
+          </details>
+          <div id="setup-draft" hidden>
+            <div class="setup-draft-fields" id="setup-suggestions"></div>
+            <div class="action-row">
+              <button class="button primary" type="button" id="setup-apply">Use selected suggestions</button>
+              <button class="button subtle" type="button" id="setup-local" hidden>Restore on-device suggestions</button>
+            </div>
+          </div>
+          <p id="setup-assist-status" class="status" role="status" aria-live="polite"></p>
+          <details id="setup-model-options" class="guide-details">
+            <summary>Get suggestions with my own AI model</summary>
+            <div id="setup-model-slot"></div>
+            <div id="setup-provider-actions" hidden>
+              <details class="payload" id="setup-preview">
+                <summary>Review the exact setup prompt</summary>
+                <pre id="setup-prompt"></pre>
+              </details>
+              <p class="hint" id="setup-connection-hint"></p>
+              <button type="button" class="button secondary" id="setup-send">Send setup prompt</button>
+              <p id="setup-send-status" class="status" role="status" aria-live="polite"></p>
+            </div>
+          </details>
+        </section>
+        <details id="manual-setup" class="guide-details manual-setup">
+          <summary>Review or edit the training definition</summary>
+        <div class="form-grid guide-two">
+          <label class="field" for="row-unit">What one row represents
+            <input type="text" id="row-unit" maxlength="180" placeholder="e.g. One customer on one observation date">
+          </label>
+          <label class="field" for="id-column">Record or entity ID (optional)
+            <select id="id-column"><option value="">No ID column</option></select>
+          </label>
+        </div>
+        <label class="field guide-definition" for="target-definition"><span>What counts as this event?</span>
+          <textarea id="target-definition" rows="2" maxlength="500" placeholder="e.g. The customer cancels their subscription within 30 days of the observation date."></textarea>
+        </label>
+        <div class="form-grid guide-two">
+          <label class="field" for="as-of-point">When inputs are known
+            <input type="text" id="as-of-point" maxlength="200" placeholder="e.g. At the close of the observation date">
+          </label>
+          <label class="field" for="prediction-horizon">Prediction window
+            <input type="text" id="prediction-horizon" maxlength="150" placeholder="e.g. The following 30 days">
+          </label>
+        </div>
+        </details>
+        </details>
+        <details id="advanced-training" class="guide-details"><summary>Choose which columns to learn from</summary>
+        <fieldset class="group">
+          <legend>Columns to learn from</legend>
+          <p class="guide-feedback" id="variable-guidance">Choose inputs that would already be known when you make the prediction.</p>
+          <div id="feature-list" class="choice-list"><span class="hint">Open a file to choose the columns used for prediction.</span></div>
+          <details class="guide-details" id="variable-review" hidden>
+            <summary>Review detected column roles</summary>
+            <ul id="variable-notes"></ul>
+          </details>
+        </fieldset>
+        <details id="expert-training" class="guide-details expert">
+          <summary>For experts: methods, time order and repeatability</summary>
+          <p>The defaults suit most sheets. Change these only if you know you need to.</p>
+          <div class="form-grid guide-two">
+            <label class="field" for="date-column">How rows are held back for checking
+              <select id="date-column"><option value="">Mixed at random (default)</option></select>
+            </label>
+            <label class="field" for="seed">Shuffle number (the same number repeats the same result)
+              <input id="seed" type="number" min="0" max="2147483647" step="1" value="42" inputmode="numeric">
+            </label>
+          </div>
+          <fieldset class="group">
+            <legend>Methods to compare</legend>
+            <div class="choice-list">
+              <label><input type="checkbox" name="algorithm" value="logistic" checked> Logistic regression</label>
+              <label><input type="checkbox" name="algorithm" value="forest" checked> Random forest</label>
+              <label><input type="checkbox" name="algorithm" value="boosting" checked> Gradient boosting</label>
+            </div>
+          </fieldset>
+        </details>
+        </details>
+      </section>
+
+      <section class="card" id="model-comparison-card" hidden>
+        <div class="card-heading"><h2>Your results</h2></div>
+        <section id="training-drivers" class="driver-summary" hidden></section>
+        <section id="training-prediction-intelligence" class="deep-intelligence" hidden></section>
+        <section id="training-validation" class="cohort-results" hidden></section>
+        <button id="open-findings" class="button secondary" type="button">Open my findings</button>
+        <details class="guide-details" id="training-methods">
+          <summary>Compare methods and see the numbers</summary>
+          <label class="field comparison-goal" for="training-comparison-goal">What would you like to prioritize?
+            <select id="training-comparison-goal"></select>
+          </label>
+          <div id="training-recommendation" class="model-recommendation" aria-live="polite" hidden></div>
+          <div id="leaderboard" class="result-body scroll-box"></div>
+          <details id="comparison-details" class="guide-details" hidden>
+            <summary>See all comparison scores</summary>
+            <div id="comparison-metrics" class="result-body scroll-box" tabindex="0" role="region" aria-label="Test scores across models"></div>
+          </details>
+          <details id="all-importance" class="guide-details" hidden>
+            <summary>See all input importance scores</summary>
+            <div id="importance" class="result-body scroll-box"></div>
+          </details>
+        </details>
+      </section>
+    </section>
+
+    <section id="panel-score" class="tab-panel" role="tabpanel" aria-labelledby="tab-score" hidden>
+      <section class="card">
+        <div class="card-heading"><h2>Check new entries</h2></div>
+        <p id="score-instructions" class="result-intro">Start with a spreadsheet that includes known outcomes, then return here to check new rows.</p>
+        <button id="score-open-sheet" type="button" class="button secondary">Go to my spreadsheet</button>
+        <label class="drop-zone compact" id="score-drop" for="score-file">
+          <input id="score-file" class="file-input" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" aria-label="Choose Excel or CSV with new entries">
+          <span class="file-glyph" aria-hidden="true"><i></i></span>
+          <strong>Choose a file with new entries</strong>
+          <span>Drop an Excel or CSV file here</span>
+        </label>
+        <p id="score-name" class="file-caption"></p>
+        <div class="action-row">
+          <button id="score-button" type="button" class="button primary">Check these entries</button>
+          <button id="download-scores" type="button" class="button secondary" disabled>Download all predictions</button>
+        </div>
+        <p id="score-status" class="status" role="status" aria-live="polite"></p>
+        <section id="review-list" class="review-list" hidden>
+          <label class="field" for="review-size"><span>How many entries do you want to review?</span>
+            <input id="review-size" type="range" min="0" max="1" step="1" value="0">
+          </label>
+          <p id="review-summary" role="status" aria-live="polite"></p>
+          <div id="review-tradeoff"></div>
+        </section>
+        <div id="score-results" class="result-body scroll-box"></div>
+        <details class="site-tool-choice" id="entry-chatgpt-option" hidden>
+          <summary>Explain one flagged entry with my ChatGPT</summary>
+          <label class="field" for="entry-pick">Entry to explain
+            <select id="entry-pick"></select>
+          </label>
+          <p id="entry-site-status" class="hint" role="status" aria-live="polite"></p>
+          <div id="entry-site-controls" hidden>
+            <details class="payload">
+              <summary>Preview what ChatGPT can read</summary>
+              <pre id="entry-site-preview"></pre>
+            </details>
+            <label class="draft-select"><input id="entry-site-consent" type="checkbox" disabled>Share this one entry’s recorded inputs with my current ChatGPT conversation. Names, IDs and contact details are withheld.</label>
+          </div>
+          <p id="entry-explanation" class="insight-copy" hidden></p>
+        </details>
+        <details class="guide-details">
+          <summary>Which columns do I need?</summary>
+          <p>Use the original column names, meanings and units. If you already know the outcome, include it to check the predictions against what actually happened.</p>
+          <pre id="scoring-format-preview" aria-label="Expected columns"></pre>
+          <dl id="scoring-input-types" class="scoring-types"></dl>
+          <button class="button secondary" id="scoring-template" type="button" disabled>Download a blank template</button>
+        </details>
+        <details class="guide-details" id="score-advanced">
+          <summary>For experts: method, exact cutoff, saved models and reference file</summary>
+          <label class="field" for="active-model">Method used for these predictions<select id="active-model"></select></label>
+          <div id="model-summary" class="result-summary"></div>
+          <label class="field" for="threshold">Exact probability cutoff to flag a row<input id="threshold" type="number" min="0" max="1" step="any" value="0.5" inputmode="decimal"></label>
+          <div class="action-row small-gap">
+            <label class="button secondary file-button" for="import-model-file">
+              <input id="import-model-file" class="file-input" type="file" accept=".json,application/json" aria-label="Import saved model">Import a saved model
+            </label>
+            <button id="export-model" type="button" class="button subtle">Export model</button>
+            <button id="score-sample" type="button" class="button subtle">Try sample churn entries</button>
+          </div>
+          <details class="onnx-details">
+            <summary>Use an ONNX classifier</summary>
+            <p class="hint">Choose a self-contained binary classifier with one float32 feature matrix and a two-column probability tensor. Supply numeric features in the order used during training.</p>
+            <label class="field" for="onnx-file">ONNX model
+              <input id="onnx-file" type="file" accept=".onnx">
+            </label>
+            <div id="onnx-config" hidden>
+              <div id="onnx-input" class="result-summary"></div>
+              <div class="action-row">
+                <label class="field" for="onnx-column">Column from scoring file
+                  <select id="onnx-column"><option value="">Open a scoring file</option></select>
+                </label>
+                <button id="onnx-add" class="button secondary" type="button">Append column</button>
+              </div>
+              <label class="field" for="onnx-features">Ordered input columns (one per line)
+                <textarea id="onnx-features" rows="3" spellcheck="false"></textarea>
+              </label>
+              <label class="field" for="onnx-target">Outcome column
+                <input id="onnx-target" type="text" placeholder="e.g. churned">
+              </label>
+              <div class="form-grid onnx-pair">
+                <label class="field" for="onnx-negative">Negative label<input id="onnx-negative" type="text" value="0"></label>
+                <label class="field" for="onnx-positive">Positive label<input id="onnx-positive" type="text" value="1"></label>
+              </div>
+              <div class="form-grid onnx-pair">
+                <label class="field" for="onnx-output">Probability output<select id="onnx-output"></select></label>
+                <label class="field" for="onnx-index">Positive probability column
+                  <select id="onnx-index"><option value="">Choose a column</option><option value="0">First (index 0)</option><option value="1">Second (index 1)</option></select>
+                </label>
+              </div>
+              <button type="button" class="button secondary" id="onnx-apply">Use ONNX model</button>
+            </div>
+            <p id="onnx-status" class="status" aria-live="polite" role="status"></p>
+          </details>
+
+          <h3>Compare the new entries with a reference file</h3>
+          <label class="field baseline" for="baseline-file">Reference Excel or CSV file (optional)<input id="baseline-file" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>
+          <div id="drift-results" class="result-body scroll-box"></div>
+        </details>
+      </section>
+    </section>
+
+    <section id="panel-report" class="tab-panel" role="tabpanel" aria-labelledby="tab-report" hidden>
+      <section class="card">
+        <div class="card-heading"><h2>My findings</h2></div>
+        <div id="findings-placeholder">
+          <p>Open a spreadsheet to see what stands out in your rows.</p>
+          <button id="findings-open-sheet" type="button" class="button primary">Go to my spreadsheet</button>
+        </div>
+        <div id="report-file-highlights" class="quick-insights" hidden></div>
+        <section id="report-data-intelligence" class="deep-intelligence" hidden></section>
+        <div id="findings-body" hidden>
+          <p id="findings-source" class="file-caption"></p>
+          <section id="report-drivers" class="driver-summary" hidden></section>
+          <section id="report-prediction-intelligence" class="deep-intelligence" hidden></section>
+          <div id="report-sales-patterns"></div>
+          <section id="report-validation" class="cohort-results" hidden></section>
+          <div class="action-row">
+            <button id="findings-check-new" type="button" class="button primary">Check new entries</button>
+            <button id="print-report" type="button" class="button secondary">Print or save a PDF</button>
+          </div>
+          <div class="keep-result">
+            <label class="draft-select" for="keep-result"><input type="checkbox" id="keep-result">Keep this result on this device so I can reopen it later</label>
+            <p id="keep-status" class="hint" role="status" aria-live="polite">Your spreadsheet and result stay in this browser only. Untick to delete the saved copy.</p>
+          </div>
+          <details id="findings-advanced" class="guide-details">
+            <summary>See method comparison, test rows and report downloads</summary>
+            <label class="field comparison-goal" id="report-goal-control" for="report-comparison-goal" hidden>What would you like to prioritize?
+              <select id="report-comparison-goal"></select>
+            </label>
+            <div id="report-recommendation" class="model-recommendation" aria-live="polite" hidden></div>
+            <div id="report-summary" class="result-body scroll-box"></div>
+            <div id="test-roc-explorer"></div>
+        <details id="cohort-records" class="guide-details" hidden>
+          <summary>Inspect or download training, test and holdout records</summary>
+          <div class="form-grid guide-two">
+            <label class="field" for="cohort-split">Dataset<select id="cohort-split"></select></label>
+            <label class="field" for="cohort-filter">Show records
+              <select id="cohort-filter"><option value="all">All records</option><option value="missed">Missed positives</option><option value="false">False alarms</option></select>
+            </label>
+          </div>
+          <p id="cohort-count" class="hint" role="status"></p>
+          <div id="cohort-preview" class="result-body scroll-box"></div>
+          <button id="cohort-download" type="button" class="button secondary">Download these rows as CSV</button>
+        </details>
+
+            <div class="action-row">
+              <button id="download-html" type="button" class="button secondary">Download HTML report</button>
+              <button id="download-json" type="button" class="button secondary">Download JSON report</button>
+            </div>
+          </details>
+          <p id="insight-attribution" class="hint" hidden></p>
+          <div id="generated-explanation" class="insight-copy" hidden></div>
+        <details class="site-tool-choice" id="report-chatgpt-option">
+          <summary>Explain this report with my ChatGPT model</summary>
+          <p id="report-site-status" class="hint" role="status" aria-live="polite">Checking whether this browser supports ChatGPT Site tools.</p>
+          <div id="report-site-controls" hidden>
+            <details class="payload">
+              <summary>Preview what ChatGPT can read</summary>
+              <pre id="report-site-preview"></pre>
+            </details>
+            <label><input id="report-site-consent" type="checkbox" disabled> Share the preview with my current ChatGPT conversation and allow it to explain the results here. The preview includes the outcome and selected label, model comparison goal and candidate scores, cohort validation metrics and counts, and up to five ranked predictor names and importance scores.</label>
+          </div>
+        </details>
+        <details class="site-tool-choice" id="team-chatgpt-option">
+          <summary>Write a summary for my team with my ChatGPT</summary>
+          <p id="team-site-status" class="hint" role="status" aria-live="polite"></p>
+          <div id="team-site-controls" hidden>
+            <details class="payload">
+              <summary>Preview what ChatGPT can read</summary>
+              <pre id="team-site-preview"></pre>
+            </details>
+            <label class="draft-select"><input id="team-site-consent" type="checkbox" disabled>Share these counts and column names with my current ChatGPT conversation so it can draft a short update. No rows are shared.</label>
+          </div>
+          <div id="team-summary" hidden>
+            <p id="team-summary-text" class="insight-copy"></p>
+            <div class="action-row">
+              <button id="team-copy" type="button" class="button secondary">Copy summary</button>
+              <span id="team-copy-status" class="status" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </details>
+
+          <details class="guide-details" id="report-ai-settings">
+            <summary>Choose an AI provider or read the full summary</summary>
+            <div id="insights" class="result-body insight-copy"></div>
+          <div id="report-model-slot">
+          <div class="shared-provider" id="shared-provider-config">
+          <label class="field" for="insight-provider">Model for setup and explanations
+            <select id="insight-provider">
+              <option value="summary">Built-in · free on this device</option>
+              <option value="ollama">Ollama on this device</option>
+              <option value="lmstudio">LM Studio on this device</option>
+              <option value="openai">OpenAI · own API key</option>
+              <option value="anthropic">Anthropic · own API key</option>
+              <option value="gemini">Google Gemini · own API key</option>
+              <option value="chatgpt">ChatGPT · use my plan</option>
+            </select>
+          </label>
+          <fieldset class="local-settings" id="local-settings" hidden>
+            <legend>Local model connection</legend>
+            <p class="hint">Start your model server on this device and allow this site's origin.</p>
+            <label class="field" for="local-endpoint">Local server URL
+              <input id="local-endpoint" type="url" placeholder="http://localhost:11434" spellcheck="false" autocomplete="off">
+            </label>
+          </fieldset>
+          <fieldset class="local-settings" id="key-settings" hidden>
+            <legend>Provider credentials</legend>
+            <p class="hint">Your key stays in this tab and goes directly to the provider when you send a prompt. Your provider's API rates apply.</p>
+            <label class="field" for="byok-key">Your API key
+              <input id="byok-key" type="password" spellcheck="false" autocomplete="off" autocapitalize="none">
+            </label>
+          </fieldset>
+          <div id="model-settings" class="provider-model" hidden>
+            <label class="field" for="local-model">Model name
+              <input id="local-model" type="text" placeholder="Model ID" spellcheck="false" autocomplete="off" autocapitalize="none">
+            </label>
+          </div>
+          <fieldset class="local-settings" id="plan-settings" hidden>
+            <legend>Use your ChatGPT plan</legend>
+            <p class="hint">Connect an eligible ChatGPT account in the personal edition on your computer. AI requests use your plan or available credits.</p>
+            <p id="plan-status" class="status" role="status" aria-live="polite"></p>
+            <div id="local-launch"></div>
+            <a class="usage-link" id="local-download" href="./local-edition.zip" download>Download local edition</a>
+            <div class="action-row">
+              <button id="plan-connect" type="button" class="button chatgpt-button">Continue with ChatGPT</button>
+              <button id="plan-logout" type="button" class="button secondary">Disconnect</button>
+              <a id="manage-usage" class="usage-link" href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer noopener">Manage usage</a>
+            </div>
+            <label class="field provider-model" for="plan-model">ChatGPT model
+              <select id="plan-model"><option value="">Connect to load models</option></select>
+            </label>
+          </fieldset>
+          </div>
+          </div>
+          <details class="payload">
+            <summary>Preview explanation data</summary>
+            <pre id="payload-preview">Train or score a model to see the summary available for explanation.</pre>
+          </details>
+          <div class="action-row">
+            <button id="generate-insights" type="button" class="button secondary">Generate explanation</button>
+            <span id="insight-status" class="status" role="status" aria-live="polite"></span>
+          </div>
+
+          </details>
+        </div>
+      </section>
+    </section>
+    <section id="panel-chat" class="tab-panel" role="tabpanel" aria-labelledby="tab-chat" hidden>
+      <section class="card chat-panel">
+        <div class="card-heading"><h2>Ask about your data</h2></div>
+        <p class="hint" id="chat-context">Open a spreadsheet, or ask how to get started.</p>
+        <div id="chat-prompts" class="chat-prompts" aria-label="Questions about this sheet"></div>
+        <div id="chat-messages" class="chat-messages" role="log" aria-label="Questions and answers" aria-live="polite"></div>
+        <form id="chat-form" class="chat-form">
+          <label class="field" for="chat-question">Your question
+            <input id="chat-question" type="text" maxlength="500" placeholder="Ask about this sheet or its results" autocomplete="off" required>
+          </label>
+          <button type="submit" class="button primary">Ask here</button>
+        </form>
+        <details id="chat-share" class="guide-details" hidden>
+          <summary>Ask my ChatGPT or another AI (optional)</summary>
+          <label class="field" for="chat-route">Use
+            <select id="chat-route"><option value="conversation">My signed-in ChatGPT conversation</option><option value="provider">My configured AI provider</option></select>
+          </label>
+          <div id="chat-provider-slot" hidden></div>
+          <details class="payload"><summary>Preview the exact question and data</summary><pre id="chat-preview"></pre></details>
+          <label id="chat-consent-label" class="draft-select"><input id="chat-consent" type="checkbox">Allow the selected AI to read this question and the information in the preview</label>
+          <p id="chat-share-hint" class="hint"></p>
+          <button type="button" class="button secondary" id="chat-send" hidden>Send this question</button>
+          <p id="chat-status" class="status" role="status" aria-live="polite"></p>
+        </details>
+      </section>
+    </section>
+    <footer class="account-footer">
+      <span id="access-meter" role="status" aria-live="polite"></span>
+      <button class="button subtle" id="access-open" type="button" aria-haspopup="dialog">My plan</button>
+    </footer>
+  </main>
+  <dialog id="access-dialog" class="access-dialog" aria-labelledby="access-title" aria-describedby="access-detail">
+    <div class="dialog-content">
+      <h2 id="access-title">My plan</h2>
+      <p id="access-detail"></p>
+      <p class="hint" id="access-scope">Exploring a spreadsheet is free. A prediction check counts as one use when it finishes. You can then check more entries using that same result and save a copy in this tab.</p>
+      <div class="access-checkout" id="access-checkout" hidden>
+        <strong>Test checkout</strong>
+        <p>Simulate a purchase for this account with a charge of zero. This grants test access for additional analyses.</p>
+        <button id="access-buy" type="button" class="button primary">Activate test access</button>
+      </div>
+      <div class="access-checkout" id="access-subscription" hidden>
+        <strong>Your subscription</strong>
+        <p id="access-offer"></p>
+        <p>Razorpay will show the price and payment schedule before you subscribe. Come back here after paying to check your subscription.</p>
+        <div class="action-row">
+          <button type="button" class="button primary" id="access-payment-start">Get checkout link</button>
+          <a class="button primary" id="access-payment-link" target="_blank" rel="noopener noreferrer" hidden>Continue to Razorpay</a>
+          <button type="button" class="button secondary" id="access-payment-refresh">Refresh subscription</button>
+        </div>
+      </div>
+      <p class="status" id="access-message" role="status" aria-live="polite"></p>
+      <div class="action-row access-actions">
+        <button id="access-close" type="button" class="button secondary" autofocus>Close</button>
+        <button id="access-retry" type="button" class="button subtle" hidden>Retry access check</button>
+      </div>
+      <details class="access-reset" id="access-reset-settings" hidden>
+        <summary>Test account controls</summary>
+        <p>Resetting this test account restores one free analysis and clears its simulated paid access.</p>
+        <button id="access-reset" type="button" class="button secondary">Reset test access</button>
+      </details>
+    </div>
+  </dialog>
+  <dialog id="user-guide" class="access-dialog user-guide" aria-labelledby="guide-title">
+    <header class="guide-dialog-header">
+      <h2 id="guide-title">How to use it</h2>
+      <form method="dialog"><button type="submit" class="button secondary" autofocus>Close</button></form>
+    </header>
+    <div class="guide-dialog-body">
+      <h3>Try it with one question</h3>
+      <p>On <strong>My spreadsheet</strong>, try the shop sales example to see how much customers spent in different months. Or try the bakery example to see which product had the most unsold items. Each shows something the owner could try next.</p>
+      <h3>Use your own numbers</h3>
+      <p>Choose an Excel or CSV file. Each row can be a sale, a bill or a trip. The first row should name the columns. You’ll see a finding as soon as the sheet opens. Pick <strong>Ask a question</strong> for help with what you see.</p>
+      <h3>What the portal checks for you</h3>
+      <p>It looks for changes over time, unusual weeks, differences between useful groups, missing information and places where one group dominates the sheet. For sales records it also checks recurring seasons, weekdays, discounts, product and customer mix, average basket size and concentration when the needed columns are present.</p>
+      <p>Every highlighted pattern says what was observed, why it may matter, one practical thing you could try and how to check whether it helped. Weak or one-off comparisons are withheld. Open <strong>What the portal checked</strong> to see which questions could and could not be answered from your file.</p>
+      <h3>Find out what might happen next</h3>
+      <p>If your sheet records what happened before, such as which bills were paid late, you can look for warning signs. Choose what you care about. We’ll compare methods, show which inputs mattered, where real events were easier to miss, whether the predicted chances matched what happened and what a longer or shorter review list would change.</p>
+      <p>Open <strong>My findings</strong> to see the results again. Use <strong>Check new entries</strong> to try the same check on another sheet. Each flagged entry lists its main reasons, and a slider lets you choose how many to review. To come back later, tick <strong>Keep this result on this device</strong> in My findings, or download a report before closing the tab.</p>
+      <details class="guide-details"><summary>Privacy, file sizes and other details</summary>
+        <p>Your phone or computer does the calculations. If you choose to involve ChatGPT or another AI, review the question and summary before sharing them.</p>
+        <p>Use files up to 32 MiB each. A prediction check can learn from up to 50,000 past entries in its training portion. If your phone struggles with a large file, try a smaller copy or open it on a laptop.</p>
+      </details>
+    </div>
+  </dialog>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
