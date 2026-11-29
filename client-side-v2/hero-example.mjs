@@ -31,7 +31,7 @@ export function mountHeroExample(container) {
   const year = 2025;
   const months = monthlySales(year);
   const peak = months.reduce((best, month) => month.average > best.average ? month : best);
-  const top = Math.max(50, Math.ceil(peak.average / 50) * 50);
+  const top = Math.ceil(peak.average / 2000) * 2000;
   const figure = element("figure", "figure");
   const caption = element("figcaption", "heading");
   const name = element("span", "name", "Shop sales");
