@@ -37,11 +37,15 @@ test("finds grounded event and error differences, chances, workload tradeoffs an
   assert.match(cards.cutoff.evidence,/50% flags 26 of 80/);
   assert.match(cards.stability.evidence,/16 of 38.*30 of 30.*later period/);
   assert.match(cards.chances.evidence,/under 25% range.*10%.*0 of 24/);
+  assert.deepEqual(cards.chances.table.headers.length,5);
+  assert.equal(cards.chances.table.rows[0][0],"Under 25%");
+  assert.match(cards.chances.table.rows[0][3],/^0 of 24 \(0%\)$/);
+  assert.ok(cards.chances.table.rows.every(row=>row.length===5));
   assert.match(cards.confidence.evidence,/80 rows kept aside, 38 had the event and 42 did not/);
   assert.equal(result.monitoring[0].id,"blind-spot");
   assert.equal(new Set(result.monitoring.map(item=>item.id)).size,result.monitoring.length);
   for (const row of [...result.cards,...result.monitoring]) {
-    assert.deepEqual(Object.keys(row).sort(),["action","evidence","howToCheck","id","title"]);
+    assert.deepEqual(Object.keys(row).filter(key=>row.id!=="chances" || !["summary","table"].includes(key)).sort(),["action","evidence","howToCheck","id","title"]);
     assert.ok(row.evidence && row.action && row.howToCheck);
   }
 });

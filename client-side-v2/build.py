@@ -6,6 +6,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = (
+    "workspace.css", "examples-ui.css", "results-ui.css", "hero-example.css", "hero-example.mjs",
     "index.html", "style.css", "app.mjs", "data.mjs", "demo.mjs", "model.mjs",
     "pipeline.worker.mjs", "report.mjs", "plan-ui.mjs", "access-ui.mjs", "insights.mjs", "onnx.mjs", "setup-guide.mjs", "schema.mjs",
     "setup-assistant.mjs", "setup-assistant-ui.mjs", "setup-site-tools.mjs", "report-site-tools.mjs", "drivers.mjs",
@@ -21,7 +22,7 @@ PERSONAL = PUBLIC + (
     "recommendation.test.mjs", "validation-guidance.test.mjs", "cohorts.test.mjs", "quick-insights.test.mjs", "action-findings.test.mjs", "test-roc.test.mjs", "sales-patterns.test.mjs",
     "smart-insights.test.mjs", "prediction-intelligence.test.mjs",
     "test_browser_pipeline.py", "workbook.test.mjs", "WORKBOOK-NOTICES.txt", "PYTHON-NOTICES.txt", "chat.test.mjs", "examples.test.mjs",
-    "normalize.test.mjs", "reasons.test.mjs", "share-site-tools.test.mjs", "charts.test.mjs",
+    "normalize.test.mjs", "plain-language.test.mjs", "reasons.test.mjs", "share-site-tools.test.mjs", "charts.test.mjs",
 )
 
 def build():

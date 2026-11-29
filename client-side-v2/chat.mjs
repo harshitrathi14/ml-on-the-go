@@ -37,7 +37,7 @@ function summaryByGroup(question, data, columns) {
 
 export function suggestedQuestions({data,detected,report,dataIntelligence}={}) {
   const active=report?.active, overview=data && detected ? sheetOverview(data,detected) : null;
-  if (active) return ["What could I do better?", "Where could this check miss cases?", "Which columns mattered most?", "Which model worked best?"];
+  if (active) return ["What could I do better?", "Where could this check miss cases?", "Which columns mattered most?", "Which method worked best?"];
   if (overview) return [...new Set([overview.question, "What else stands out?", "What could I try next?"])];
   return ["How do I get started?", "What should my spreadsheet look like?"];
 }

@@ -58,6 +58,9 @@ test("plain-language evidence uses real errors, defines the pair-ranking score a
   const plain = plainValidation(model);
   assert.match(plain.intro,/100 rows kept aside.*30 had “yes” recorded for “purchased next 30 days”/);
   assert.deepEqual(plain.counts.map(row=>[row.label,row.value]),[["Caught",20],["Missed",10],["False alarms",3]]);
+  assert.match(plain.versusGuessing,/^Is it better than guessing\? The check flagged \d+ of these 100 entries/);
+  assert.match(plain.versusGuessing,/at random would be expected to find about/);
+  assert.doesNotMatch(plain.workedOut+plain.versusGuessing,/\b(model|training|trained|AUC|algorithm|feature)\b/i);
   assert.match(plain.usefulness,/82% of the time, counting ties as half a win/);
   const meanings = Object.fromEntries(plain.translations.map(([label,value,meaning])=>[label,[value,meaning]]));
   assert.deepEqual(meanings.Recall,["66.7%","20 of the 30 actual events were caught."]);

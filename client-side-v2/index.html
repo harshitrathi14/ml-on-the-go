@@ -3,10 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#172a28">
+  <meta name="theme-color" content="#211d34">
   <title>Explore your spreadsheet · ML on the Go</title>
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAbUlEQVR4nGNgwAGuvOv4T02Myx6aWkqSY+hlOVZH0NtyDEcMWwdI6GihYKwOoKUPCTkA7IhRBwwpBxBj4KgDRh0wIA4gVXzUAQQdQC2LRh0w6oBRB1C9HKAFHt6t4qHjgAHvmg2KzimtHYPLHgBLDOnfZOjU2gAAAABJRU5ErkJggg==">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./workspace.css">
+  <link rel="stylesheet" href="./hero-example.css">
+  <link rel="stylesheet" href="./examples-ui.css">
+  <link rel="stylesheet" href="./results-ui.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -16,24 +20,23 @@
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span>ML on the Go</span>
       </div>
+      <div class="tab-list" role="tablist" aria-label="Spreadsheet workspace">
+        <button class="tab" id="tab-train" type="button" role="tab" aria-selected="true" aria-controls="panel-train" data-tab="train">My spreadsheet</button>
+        <button class="tab" id="tab-report" type="button" role="tab" aria-selected="false" aria-controls="panel-report" data-tab="report" hidden>My findings</button>
+        <button class="tab" id="tab-score" type="button" role="tab" aria-selected="false" aria-controls="panel-score" data-tab="score" hidden>Check new entries</button>
+        <button class="tab" id="tab-chat" type="button" role="tab" aria-selected="false" aria-controls="panel-chat" data-tab="chat">Ask a question</button>
+      </div>
       <div class="masthead-actions">
-        <button id="guide-open" class="button guide-open" type="button" aria-haspopup="dialog" aria-controls="user-guide">How to use it</button>
+        <button id="guide-open" class="button guide-open" type="button" aria-haspopup="dialog" aria-controls="user-guide">User guide</button>
       </div>
     </div>
   </header>
 
-  <main id="main" class="shell">
+  <main id="main" class="shell" data-section="train">
     <div class="intro">
       <div>
-        <h1>What can I learn from my spreadsheet?</h1>
-        <p>Find out when customers spend more, which bills tend to be late, or where your household spending goes.</p>
+        <h1>My spreadsheet</h1>
       </div>
-    </div>
-    <div class="tab-list" role="tablist" aria-label="Your spreadsheet">
-      <button class="tab" id="tab-train" type="button" role="tab" aria-selected="true" aria-controls="panel-train" data-tab="train">My spreadsheet</button>
-      <button class="tab" id="tab-report" type="button" role="tab" aria-selected="false" aria-controls="panel-report" data-tab="report" hidden>My findings</button>
-      <button class="tab" id="tab-score" type="button" role="tab" aria-selected="false" aria-controls="panel-score" data-tab="score" hidden>Check new entries</button>
-      <button class="tab" id="tab-chat" type="button" role="tab" aria-selected="false" aria-controls="panel-chat" data-tab="chat">Ask a question</button>
     </div>
     <div id="global-status" class="global-status status" role="status" aria-live="polite"></div>
     <noscript><p class="notice">Turn on JavaScript in this browser to open your spreadsheet.</p></noscript>
@@ -50,25 +53,32 @@
       <details id="sheet-picker" class="sheet-picker" open>
         <summary id="sheet-picker-label" hidden>Change spreadsheet or try another example</summary>
         <div class="panel-grid starting-points">
-        <section class="card upload-card">
-          <div class="card-heading"><h2>Use my own spreadsheet</h2></div>
-          <p>Start with something you already keep, like a sales sheet, a grocery list with prices, or a trip log.</p>
+        <section id="upload-workspace" class="card upload-card">
+          <div class="upload-lead">
+          <h1 class="welcome-title">What’s behind<br><em>your numbers?</em></h1>
+          <h2 class="replace-title">Open another spreadsheet</h2>
+          <p class="upload-description">Explore your sales, spending or daily records. See what changed and what you could try next.</p>
+          <div class="upload-action">
           <label class="drop-zone" id="train-drop" for="train-file">
             <input class="file-input" id="train-file" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" aria-label="Choose your spreadsheet">
-            <span class="file-glyph" aria-hidden="true"><i></i></span>
+            <span class="open-file-icon" aria-hidden="true"></span>
             <strong>Choose my spreadsheet</strong>
-            <span>Excel (.xlsx) or CSV</span>
           </label>
+          <span class="drop-hint">or drop an Excel or CSV file</span>
+          </div>
           <p class="file-caption" id="dataset-name"></p>
           <p class="status error" id="file-feedback" role="status"></p>
           <details class="privacy-note">
             <summary><span class="privacy-icon" aria-hidden="true"></span> My file stays on this device</summary>
             <div class="privacy-body">Your browser reads your file here. If you ask ChatGPT for help, you can see exactly which question and summary it would receive before you share them. Your account keeps track of paid and free uses.</div>
           </details>
-          <details class="guide-details">
+          </div>
+          <div id="hero-example" class="example-stage"></div>
+        </section>
+        <details class="guide-details file-prep">
             <summary>Help preparing a file</summary>
             <p>Give each column a name, such as Date, Item or Amount. Put each sale, receipt or trip on its own row. For an Excel file with several sheets, choose the one you want to explore.</p>
-            <p>If you want to predict something, include what happened in the past. For late bills, add a “Paid late?” column with Yes or No. A column with a few answers, such as Paid, Late and Unpaid, works too: you choose the one answer to look for. Enter amounts as numbers and include the currency in a separate column if you use more than one.</p>
+            <p>If you want to predict something, include what happened in the past. For late bills, add a “Paid late?” column with Yes or No. A column with a few answers, such as Paid, Late and Unpaid, works too: you choose the one answer to look for. So does a column of numbers, such as days to pay: you choose the level that counts, for example above 30. Enter amounts as numbers and include the currency in a separate column if you use more than one.</p>
             <pre id="training-format-preview" aria-label="Example spreadsheet format"></pre>
             <button class="button secondary" type="button" id="training-template">Download an example CSV</button>
             <details class="guide-details"><summary>More file options</summary>
@@ -77,10 +87,9 @@
               <button id="open-saved-method" type="button" class="button subtle">Use a saved prediction model</button>
             </details>
           </details>
-        </section>
         <section class="card examples-card">
-          <div class="card-heading"><h2>Try an example first</h2></div>
-          <p>Pick a question. We’ll open a made-up spreadsheet and show you what it says.</p>
+          <div class="card-heading"><h2>Try an example</h2></div>
+          <p>Pick a question to explore a sample spreadsheet.</p>
           <div id="example-explorer"></div>
         </section>
       </div>
@@ -117,7 +126,23 @@
         </div>
         </details>
         <details id="multi-outcome" class="guide-details" hidden>
-          <summary>My column has more than two answers</summary>
+          <summary>My sheet has no yes/no column</summary>
+          <div id="number-outcome" hidden>
+          <p>Pick a column of numbers and a level, such as “Days to pay” above 30 or “Amount” above 5,000. Entries above the level count as the event.</p>
+          <div class="form-grid guide-two">
+            <label class="field" for="number-column">Column of numbers
+              <select id="number-column"><option value="">Choose a column</option></select>
+            </label>
+            <label class="field" for="number-level">Counts as the event when above
+              <input id="number-level" type="number" step="any" inputmode="decimal">
+            </label>
+          </div>
+          <div class="action-row">
+            <button id="number-apply" type="button" class="button secondary">Look for entries above this</button>
+            <span id="number-status" class="status" role="status" aria-live="polite"></span>
+          </div>
+          </div>
+          <div id="answer-outcome" hidden>
           <p>Pick the column and the one answer you care about, such as “Late” in a payment status column. Every other answer is grouped together as “No”.</p>
           <div class="form-grid guide-two">
             <label class="field" for="multi-column">Column with several answers
@@ -130,6 +155,7 @@
           <div class="action-row">
             <button id="multi-apply" type="button" class="button secondary">Look for this answer</button>
             <span id="multi-status" class="status" role="status" aria-live="polite"></span>
+          </div>
           </div>
         </details>
         <div id="model-run-card">
@@ -180,7 +206,7 @@
           </details>
         </section>
         <details id="manual-setup" class="guide-details manual-setup">
-          <summary>Review or edit the training definition</summary>
+          <summary>Review or edit the event details</summary>
         <div class="form-grid guide-two">
           <label class="field" for="row-unit">What one row represents
             <input type="text" id="row-unit" maxlength="180" placeholder="e.g. One customer on one observation date">
@@ -242,7 +268,7 @@
         <section id="training-validation" class="cohort-results" hidden></section>
         <button id="open-findings" class="button secondary" type="button">Open my findings</button>
         <details class="guide-details" id="training-methods">
-          <summary>Compare methods and see the numbers</summary>
+          <summary>For experts: compare methods and see the numbers</summary>
           <label class="field comparison-goal" for="training-comparison-goal">What would you like to prioritize?
             <select id="training-comparison-goal"></select>
           </label>
@@ -262,7 +288,6 @@
 
     <section id="panel-score" class="tab-panel" role="tabpanel" aria-labelledby="tab-score" hidden>
       <section class="card">
-        <div class="card-heading"><h2>Check new entries</h2></div>
         <p id="score-instructions" class="result-intro">Start with a spreadsheet that includes known outcomes, then return here to check new rows.</p>
         <button id="score-open-sheet" type="button" class="button secondary">Go to my spreadsheet</button>
         <label class="drop-zone compact" id="score-drop" for="score-file">
@@ -363,7 +388,6 @@
 
     <section id="panel-report" class="tab-panel" role="tabpanel" aria-labelledby="tab-report" hidden>
       <section class="card">
-        <div class="card-heading"><h2>My findings</h2></div>
         <div id="findings-placeholder">
           <p>Open a spreadsheet to see what stands out in your rows.</p>
           <button id="findings-open-sheet" type="button" class="button primary">Go to my spreadsheet</button>
@@ -385,7 +409,7 @@
             <p id="keep-status" class="hint" role="status" aria-live="polite">Your spreadsheet and result stay in this browser only. Untick to delete the saved copy.</p>
           </div>
           <details id="findings-advanced" class="guide-details">
-            <summary>See method comparison, test rows and report downloads</summary>
+            <summary>For experts: compare methods, see the checked rows and download reports</summary>
             <label class="field comparison-goal" id="report-goal-control" for="report-comparison-goal" hidden>What would you like to prioritize?
               <select id="report-comparison-goal"></select>
             </label>
@@ -413,7 +437,7 @@
           <p id="insight-attribution" class="hint" hidden></p>
           <div id="generated-explanation" class="insight-copy" hidden></div>
         <details class="site-tool-choice" id="report-chatgpt-option">
-          <summary>Explain this report with my ChatGPT model</summary>
+          <summary>Explain this report with my ChatGPT</summary>
           <p id="report-site-status" class="hint" role="status" aria-live="polite">Checking whether this browser supports ChatGPT Site tools.</p>
           <div id="report-site-controls" hidden>
             <details class="payload">
@@ -509,7 +533,6 @@
     </section>
     <section id="panel-chat" class="tab-panel" role="tabpanel" aria-labelledby="tab-chat" hidden>
       <section class="card chat-panel">
-        <div class="card-heading"><h2>Ask about your data</h2></div>
         <p class="hint" id="chat-context">Open a spreadsheet, or ask how to get started.</p>
         <div id="chat-prompts" class="chat-prompts" aria-label="Questions about this sheet"></div>
         <div id="chat-messages" class="chat-messages" role="log" aria-label="Questions and answers" aria-live="polite"></div>
@@ -583,6 +606,9 @@
       <h3>What the portal checks for you</h3>
       <p>It looks for changes over time, unusual weeks, differences between useful groups, missing information and places where one group dominates the sheet. For sales records it also checks recurring seasons, weekdays, discounts, product and customer mix, average basket size and concentration when the needed columns are present.</p>
       <p>Every highlighted pattern says what was observed, why it may matter, one practical thing you could try and how to check whether it helped. Weak or one-off comparisons are withheld. Open <strong>What the portal checked</strong> to see which questions could and could not be answered from your file.</p>
+      <h3>How is this different from asking a chatbot?</h3>
+      <p>A chatbot reads your sheet and writes an answer. This portal learns from your own past records instead. It studies most of them, sets the rest aside, predicts those, and compares its predictions with what really happened. You see how many it caught and how many it missed before you rely on it. The same file gives the same numbers every time, and the work happens on your phone or computer.</p>
+      <p>This way of learning from past records is called machine learning. You do not need to know how it works to use it: you choose what you want to see coming, and the portal does the rest.</p>
       <h3>Find out what might happen next</h3>
       <p>If your sheet records what happened before, such as which bills were paid late, you can look for warning signs. Choose what you care about. We’ll compare methods, show which inputs mattered, where real events were easier to miss, whether the predicted chances matched what happened and what a longer or shorter review list would change.</p>
       <p>Open <strong>My findings</strong> to see the results again. Use <strong>Check new entries</strong> to try the same check on another sheet. Each flagged entry lists its main reasons, and a slider lets you choose how many to review. To come back later, tick <strong>Keep this result on this device</strong> in My findings, or download a report before closing the tab.</p>

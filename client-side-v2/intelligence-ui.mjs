@@ -18,7 +18,20 @@ function renderCard(doc, card, { primary = false } = {}) {
   const heading = el(doc, primary ? "h3" : "h4", card.headline || card.title || "Pattern worth checking");
   article.append(heading);
   if (card.confidence) article.append(el(doc, "p", confidenceLabel(card.confidence), "signal-strength"));
-  if (card.evidence) article.append(el(doc, "p", card.evidence, "finding-evidence"));
+  if (card.table?.rows?.length) {
+    if (card.summary) article.append(el(doc, "p", card.summary, "finding-evidence"));
+    const table = doc.createElement("table"), head = table.createTHead().insertRow();
+    for (const name of card.table.headers) { const th = el(doc, "th", name); th.scope = "col"; head.append(th); }
+    const body = table.createTBody();
+    for (const cells of card.table.rows) {
+      const row = body.insertRow();
+      cells.forEach((value, i) => {
+        if (i) { row.insertCell().textContent = value; return; }
+        const th = el(doc, "th", value); th.scope = "row"; row.append(th);
+      });
+    }
+    const box = el(doc, "div", "", "scroll-box finding-table"); box.append(table); article.append(box);
+  } else if (card.evidence) article.append(el(doc, "p", card.evidence, "finding-evidence"));
   if (card.whyItMatters) article.append(el(doc, "h4", "Why this may matter"), el(doc, "p", card.whyItMatters));
   if (card.action) article.append(el(doc, "h4", "What you could try"), el(doc, "p", card.action));
   if (card.howToCheck) article.append(el(doc, "h4", "How to tell if it helped"), el(doc, "p", card.howToCheck));

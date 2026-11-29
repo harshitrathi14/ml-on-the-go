@@ -240,6 +240,46 @@ export function multiAnswerColumns(dataset, detected) {
     !["identifier", "time", "text"].includes(column.role)).map(column => column.name);
 }
 
+// Amount-like columns can become an event too: "Days to pay is above 30".
+export function numberOutcomeColumns(dataset, detected) {
+  const derived = new Set((dataset.derived || []).map(item => item.name));
+  return (detected?.columns || []).filter(column => !derived.has(column.name) && column.type === "numeric" && !column.missing &&
+    column.unique >= 7 && !["identifier", "time", "text"].includes(column.role)).map(column => column.name);
+}
+
+const amount = value => { const text = cell(value); return plainNumber.test(text) ? Number(text) : NaN; };
+
+// The middle value, so about half of the entries are above it, and how a chosen level splits the sheet.
+export function typicalLevel(dataset, column) {
+  const values = dataset.rows.map(row => amount(row[column])).filter(Number.isFinite).sort((a, b) => a - b);
+  return values.length ? values[Math.floor((values.length - 1) / 2)] : NaN;
+}
+export function countAbove(dataset, column, level) {
+  let above = 0, total = 0;
+  for (const row of dataset.rows) {
+    const value = amount(row[column]);
+    if (!Number.isFinite(value)) continue;
+    total++; if (value > level) above++;
+  }
+  return {above, total};
+}
+
+export function deriveNumberEvent(dataset, source, level) {
+  if (!dataset.columns.includes(source)) throw new Error("Choose a column from this sheet.");
+  if (!Number.isFinite(level)) throw new Error("Type the number to compare against.");
+  const {above, total} = countAbove(dataset, source, level);
+  if (total < dataset.rows.length) throw new Error("Some rows in this column have no number. Fill them in or choose another column.");
+  if (Math.min(above, total - above) < 10) throw new Error("Choose a number with at least 10 entries above it and 10 at or below it. Right now " + above + " of " + total + " are above.");
+  const existing = (dataset.derived || []).find(item => item.source === source && item.above === level);
+  if (existing) return {dataset, name: existing.name};
+  const base = source + " is above " + level;
+  let name = base, suffix = 2;
+  while (dataset.columns.includes(name)) name = base + " (" + suffix++ + ")";
+  const rows = dataset.rows.map(row => ({...row, [name]: amount(row[source]) > level ? "Yes" : "No"}));
+  return {dataset: {...dataset, columns: [...dataset.columns, name], rows,
+    derived: [...(dataset.derived || []), {name, source, above: level}]}, name};
+}
+
 export function answersIn(dataset, column) {
   const counts = new Map();
   for (const row of dataset.rows) {
@@ -268,6 +308,10 @@ export function withDerivedOutcome(dataset, derived) {
   if (!derived || dataset.columns.includes(derived.name) || !dataset.columns.includes(derived.source)) return dataset;
   const rows = dataset.rows.map(row => {
     const text = cell(row[derived.source]);
+    if (Number.isFinite(derived.above)) {
+      const value = Number(looseNumber(text) ?? NaN);
+      return {...row, [derived.name]: !text || !Number.isFinite(value) ? "" : value > derived.above ? "Yes" : "No"};
+    }
     return {...row, [derived.name]: !text ? "" : foldLabel(text) === foldLabel(derived.label) ? "Yes" : "No"};
   });
   return {...dataset, columns: [...dataset.columns, derived.name], rows};

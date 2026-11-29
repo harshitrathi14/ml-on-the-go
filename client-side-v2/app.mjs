@@ -13,6 +13,7 @@ import { smartInsights } from "./smart-insights.mjs";
 import { predictionIntelligence } from "./prediction-intelligence.mjs";
 import { renderIntelligence } from "./intelligence-ui.mjs";
 import { mountExamples } from "./examples.mjs";
+import { mountHeroExample } from "./hero-example.mjs";
 import { actionFindings } from "./action-findings.mjs";
 import { rankedDrivers } from "./drivers.mjs";
 import { metricLabels, recommendModel, selectionCriteria } from "./recommendation.mjs";
@@ -24,13 +25,14 @@ import { formatInsightPrompt, requestInsight } from "./insights.mjs";
 import { mountAccess } from "./access-ui.mjs";
 import { mountOnnx } from "./onnx.mjs";
 import { mountPlan } from "./plan-ui.mjs";
-import { alignToModel, answersIn, cleanDataset, deriveEvent, multiAnswerColumns, withDerivedOutcome } from "./normalize.mjs";
+import { alignToModel, answersIn, cleanDataset, countAbove, deriveEvent, deriveNumberEvent, multiAnswerColumns, numberOutcomeColumns, typicalLevel, withDerivedOutcome } from "./normalize.mjs";
 import { barChart, lineChart, tradeoffChart, trendSeries } from "./charts.mjs";
 import { describeReasons } from "./reasons.mjs";
 import { clearSession, loadSession, savedSummary, saveSession } from "./session-store.mjs";
 import { entryTool, formatEntryPrompt, formatTeamPrompt, mountShareTool, teamTool } from "./share-site-tools.mjs";
 
 const $ = id => document.getElementById(id);
+mountHeroExample($("hero-example"));
 $("guide-open").addEventListener("click", () => $("user-guide").showModal());
 const put = (id, content) => { $(id).textContent = content; };
 const disable = (id, flag) => { $(id).disabled = Boolean(flag); };
@@ -249,7 +251,7 @@ function reviewCases(filter) {
 function renderValidationPanels(runReport) {
   const {active: model, setup: runSetup, batch: checkedBatch} = runReport;
   const groups = model?.metrics ? validationTables(model.metrics, runSetup, model.trainingThreshold) : [];
-  const plain = plainValidation(model, runSetup, checkedBatch);
+  const plain = plainValidation(model, runSetup, checkedBatch, runReport.candidates?.length || 0);
   for (const view of ["training", "report"]) {
     const container = $(view + "-validation");
     const keepAuditOpen = container.querySelector(".validation-tables")?.open;
@@ -279,6 +281,7 @@ function renderValidationPanels(runReport) {
       const button = element("button", filter === "missed" ? "Review missed cases" : "Review false alarms", "button subtle");
       button.type = "button"; button.onclick = () => reviewCases(filter); summary.append(button);
     }
+    for (const text of [plain.versusGuessing, plain.workedOut]) if (text) container.append(element("p", text, "plain-proof"));
     container.append(summary);
     if (!groups.length && !plain.translations.length) continue;
     const audit = element("details", null, "guide-details validation-tables");
@@ -398,10 +401,10 @@ function renderReport() {
   }
   const entry = activeModel();
   const relevant = currentFindings(entry);
-  renderIntelligence($("training-prediction-intelligence"), relevant ? r.predictionIntelligence : null,
-    {title:"Where this prediction check needs attention", intro:"These checks use rows that were kept out of training. They show where to be cautious and what to monitor next."});
-  renderIntelligence($("report-prediction-intelligence"), relevant ? r.predictionIntelligence : null,
-    {title:"Where this prediction check needs attention", intro:"These checks use rows that were kept out of training. They show where to be cautious and what to monitor next."});
+  const attention = {title:"Where this prediction check needs attention", intro:"These checks use past entries that were set aside and not learned from. They show where to be cautious and what to monitor next." +
+    (entry?.model ? " Here “the event” means “" + readableColumn(entry.model.target) + "” recorded as “" + entry.model.positiveLabel + "”." : "")};
+  renderIntelligence($("training-prediction-intelligence"), relevant ? r.predictionIntelligence : null, attention);
+  renderIntelligence($("report-prediction-intelligence"), relevant ? r.predictionIntelligence : null, attention);
   $("findings-body").hidden = !relevant;
   $("model-comparison-card").hidden = !relevant || !entry?.metrics;
   $("report-file-highlights").hidden = relevant || !training;
@@ -574,8 +577,13 @@ function acceptTraining(dataset, sample = false, options = {}) {
   for (const id of ["setup-review", "manual-setup", "advanced-training", "setup-chatgpt-option", "setup-model-options"]) $(id).open = false;
   selectOptions("date-column", [["", "Mixed at random (default)"], ...dataset.columns.map(c => [c, "Time order · " + c + (c === detected.dateColumn ? " · suggested" : "")])]);
   const several = multiAnswerColumns(dataset, detected);
-  $("multi-outcome").hidden = !several.length;
-  $("multi-outcome").open = Boolean(several.length && !eligible.length);
+  const amounts = numberOutcomeColumns(dataset, detected);
+  $("multi-outcome").hidden = !several.length && !amounts.length;
+  $("multi-outcome").open = Boolean((several.length || amounts.length) && !eligible.length);
+  $("answer-outcome").hidden = !several.length;
+  $("number-outcome").hidden = !amounts.length;
+  selectOptions("number-column", [["", "Choose a column"], ...amounts.map(name => [name, name])]);
+  $("number-level").value = ""; put("number-status", "");
   selectOptions("multi-column", [["", "Choose a column"], ...several.map(name => [name, name])]);
   selectOptions("multi-label", [["", "Choose a column first"]]);
   put("multi-status", "");
@@ -599,6 +607,26 @@ function acceptTraining(dataset, sample = false, options = {}) {
 $("multi-column").onchange = () => {
   const column = $("multi-column").value;
   selectOptions("multi-label", column ? [["", "Choose an answer"], ...answersIn(training, column).map(answer => [answer, answer])] : [["", "Choose a column first"]]);
+};
+function describeLevel() {
+  const column = $("number-column").value, level = $("number-level").valueAsNumber;
+  if (!training || !column || !Number.isFinite(level)) { put("number-status", ""); return; }
+  const { above, total } = countAbove(training, column, level);
+  put("number-status", number(above) + " of " + number(total) + " entries are above " + number(level) + ".");
+}
+$("number-column").onchange = () => {
+  const column = $("number-column").value, level = column ? typicalLevel(training, column) : NaN;
+  $("number-level").value = Number.isFinite(level) ? String(level) : "";
+  describeLevel();
+};
+$("number-level").oninput = describeLevel;
+$("number-apply").onclick = () => {
+  const column = $("number-column").value, level = $("number-level").valueAsNumber;
+  if (!training || !column || !Number.isFinite(level)) { put("number-status", "Choose a column and type the level to compare against."); return; }
+  try {
+    const { dataset, name } = deriveNumberEvent(training, column, level);
+    acceptTraining(dataset, false, { cleaning: { ...cleaning, raw: null }, target: name });
+  } catch (error) { put("number-status", error.message); }
 };
 $("multi-apply").onclick = () => {
   const column = $("multi-column").value, label = $("multi-label").value;
@@ -653,10 +681,22 @@ async function readFile(kind, file) {
 function onFile(id, kind, dropId) {
   $(id).addEventListener("change", () => { const f = $(id).files[0]; $(id).value = ""; readFile(kind, f); });
   if (!dropId) return;
-  $(dropId).addEventListener("dragover", e => { e.preventDefault(); });
-  $(dropId).addEventListener("drop", e => { e.preventDefault(); readFile(kind, e.dataTransfer.files[0]); });
+  const zone = $(dropId);
+  zone.addEventListener("dragover", event => {
+    if (!event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+    zone.classList.add("drop-active");
+  });
+  zone.addEventListener("dragleave", event => {
+    if (!zone.contains(event.relatedTarget)) zone.classList.remove("drop-active");
+  });
+  zone.addEventListener("drop", event => {
+    event.preventDefault();
+    zone.classList.remove("drop-active");
+    readFile(kind, event.dataTransfer.files[0]);
+  });
 }
-onFile("train-file", "training", "train-drop"); onFile("score-file", "batch", "score-drop");
+onFile("train-file", "training", "upload-workspace"); onFile("score-file", "batch", "score-drop");
 onFile("import-model-file", "model"); onFile("baseline-file", "baseline");
 $("load-sample").onclick = () => { fileReads.get("training")?.abort(); acceptTraining(churnSample(), true); };
 mountExamples($("example-explorer"), { onTry(data) { fileReads.get("training")?.abort(); acceptTraining(data); } });
@@ -988,7 +1028,6 @@ function updateHeading(name) {
   const titles = {train: training ? "My spreadsheet" : "What can I learn from my spreadsheet?",
     report: "My findings", score: "Check new entries", chat: "Ask a question"};
   intro.querySelector("h1").textContent = titles[name];
-  intro.querySelector("p").hidden = Boolean(training) || name !== "train";
   $("main").dataset.section = name;
 }
 function switchTab(name, focus = false) {

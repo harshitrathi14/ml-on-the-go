@@ -1,0 +1,180 @@
+/* Workbook pages share a quiet reading measure and one color for interactive controls. */
+:where(#profile-card, #prediction-setup-card, #model-comparison-card, #panel-report, #panel-score, #panel-chat, .access-dialog, .saved-result) {
+  --result-ink: #211d34;
+  --result-action: #513bb7;
+  --result-secondary: #5c576d;
+  --result-line: #dedbe8;
+  --result-tint: #f5f3fb;
+  color: var(--result-ink);
+  overflow-wrap: anywhere;
+}
+
+:where(#profile-card, #prediction-setup-card, #model-comparison-card, #panel-report, #panel-score, #panel-chat) .card-heading h2 {
+  color: var(--result-ink);
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  line-height: 1.18;
+}
+#profile-card { border-block-start: 3px solid #6754c0; }
+#profile-summary, #findings-source, #chat-context, #score-instructions {
+  color: var(--result-secondary);
+  margin: .4rem 0 1rem;
+}
+.sheet-answer {
+  background: #efecfb;
+  padding: clamp(1rem, 2.4vw, 1.6rem);
+  border-radius: .8rem;
+}
+.sheet-answer h3, .intelligence-card h4, .action-finding h4 {
+  color: var(--result-ink);
+  font-size: 1rem;
+  letter-spacing: -.012em;
+}
+.sheet-answer h3, .sheet-answer h3:first-child { margin: 0 0 .35rem; }
+.sheet-answer p + h3 { margin-top: 1rem; }
+.sheet-answer p, .intelligence-card p, .action-finding p { line-height: 1.58; max-width: 70ch; }
+
+@media (min-width: 50rem) {
+  .sheet-answer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(1.25rem, 4vw, 3rem);
+  }
+  .sheet-answer > :nth-child(1), .sheet-answer > :nth-child(2) { grid-column: 1; }
+  .sheet-answer > :nth-child(3), .sheet-answer > :nth-child(4) { grid-column: 2; }
+  .sheet-answer > h3 { grid-row: 1; }
+  .sheet-answer > p { grid-row: 2; }
+  .sheet-answer p + h3 { margin-top: 0; }
+}
+
+.deep-intelligence:not([hidden]) {
+  border-color: var(--result-line);
+  margin-top: 1.55rem;
+  padding-top: 1.1rem;
+}
+.deep-intelligence > h3, .driver-summary > h3 {
+  color: var(--result-ink);
+  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+  letter-spacing: -.025em;
+}
+.deep-intelligence .result-intro { color: var(--result-secondary); max-width: 70ch; }
+.intelligence-card, .action-finding, .model-recommendation {
+  border: 1px solid var(--result-line);
+  border-radius: .7rem;
+  padding: clamp(1rem, 2.3vw, 1.5rem);
+  background: #fff;
+}
+.intelligence-card.primary-intelligence, .driver-summary > .action-finding, .model-recommendation {
+  border-inline-start: 4px solid #b66c36;
+  background: #fcf8f4;
+}
+.intelligence-card h3:first-child, .action-finding h4:first-child {
+  font-size: clamp(1.12rem, 1.9vw, 1.4rem);
+  line-height: 1.3;
+  letter-spacing: -.025em;
+}
+.signal-strength { color: #71401f; font-weight: 650; }
+.outcome-count { background: var(--result-tint); border-color: var(--result-line); }
+.outcome-count dt { color: var(--result-secondary); }
+.outcome-count strong { color: var(--result-ink); font-variant-numeric: tabular-nums; }
+.finding-table { max-width: 100%; }
+.chart-grid { stroke: var(--result-line); }
+.chart-track { background: #eeeaf6; }
+
+:where(#profile-card, #model-comparison-card, #prediction-setup-card, #panel-report, #panel-score, #panel-chat, .access-dialog) :is(.guide-details, .payload, .onnx-details) {
+  border-color: var(--result-line);
+}
+:where(#profile-card, #model-comparison-card, #prediction-setup-card, #panel-report, #panel-score, #panel-chat, .access-dialog) details > summary {
+  color: var(--result-action);
+  padding-block: .4rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+:where(#profile-card, #model-comparison-card, #prediction-setup-card, #panel-report, #panel-score, #panel-chat, .access-dialog) details > summary:hover {
+  text-decoration: underline;
+  text-underline-offset: .17em;
+}
+.expert > summary { color: var(--result-secondary); }
+.setup-assist, .review-list, .keep-result, .local-settings, .access-checkout {
+  border: 1px solid var(--result-line);
+  border-radius: .7rem;
+  background: var(--result-tint);
+}
+.site-tool-choice { border-color: #d4cfe4; border-radius: .6rem; }
+.site-tool-choice > summary { font-size: 1rem; }
+.choice-list label:has(input:checked) { background: #efebff; border-color: #9c8ccf; }
+:where(#profile-card, #prediction-setup-card, #model-comparison-card, #panel-report, #panel-score, #panel-chat) .field :is(input:not([type="range"]), select, textarea) {
+  border-color: #aba5b9;
+  color: var(--result-ink);
+  font-size: 1rem;
+}
+:where(#profile-card, #prediction-setup-card, #model-comparison-card, #panel-report, #panel-score, #panel-chat) :is(textarea, input, select, summary, button, a):focus-visible,
+#score-drop:focus-within, .access-dialog :focus-visible {
+  outline: 3px solid #614ad0;
+  outline-offset: 3px;
+}
+:where(#model-comparison-card, #panel-report, #profile-card, #panel-score) .scroll-box {
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+}
+:where(#model-comparison-card, #panel-report, #profile-card, #panel-score) th {
+  background: var(--result-tint);
+  color: var(--result-ink);
+}
+:where(#model-comparison-card, #panel-report, #profile-card, #panel-score) :is(th, td) { border-color: var(--result-line); }
+
+#score-drop {
+  align-items: flex-start;
+  padding: 1rem 1rem 1rem 4.4rem;
+  min-height: 5rem;
+  color: var(--result-action);
+  background: var(--result-tint);
+  border-color: #9e90cb;
+  text-align: start;
+}
+#score-drop .file-glyph { position: absolute; left: 1.35rem; top: 50%; margin: 0; transform: translateY(-50%); }
+#score-drop:hover, #score-drop:focus-within { background: #eeebfb; border-color: var(--result-action); }
+#score-advanced > .field + .field { margin-top: .85rem; }
+
+.chat-panel { max-width: 56rem; margin-inline: auto; }
+.chat-prompts { gap: .55rem; margin: 1.05rem 0; }
+.chat-prompts .button { min-height: 2.75rem; text-align: start; border-color: #d7d1e7; color: var(--result-action); }
+.chat-messages:not(:empty) { border-block: 1px solid var(--result-line); padding-block: .25rem .85rem; }
+.chat-messages article {
+  width: fit-content;
+  max-width: min(92%, 64ch);
+  border: 1px solid var(--result-line);
+  background: #fbfaff;
+  border-radius: .9rem .9rem .9rem .2rem;
+}
+.chat-messages article[data-speaker="You"] {
+  margin-inline-start: auto;
+  background: #eee9fc;
+  border-color: #ded6f6;
+  border-radius: .9rem .9rem .2rem .9rem;
+}
+.chat-messages strong { color: var(--result-action); font-size: .88rem; }
+.chat-form { align-items: flex-end; }
+.chat-form .field { min-width: 0; }
+#chat-question { min-height: 2.9rem; }
+.chat-form .button { min-height: 2.9rem; }
+
+.access-dialog {
+  border: 1px solid #c9c3d9;
+  border-radius: 1rem;
+  box-shadow: 0 20px 70px #211d3430;
+}
+.access-dialog::backdrop { background: #211d3475; }
+.guide-dialog-header { background: #f3f0fc; border-color: var(--result-line); padding: 1rem 1.4rem; }
+.guide-dialog-header h2 { font-size: 1.5rem; }
+.guide-dialog-body { padding: 0 1.4rem 1.4rem; }
+.guide-dialog-body h3 { font-size: 1.125rem; color: var(--result-ink); }
+.guide-dialog-body h3:not(:first-child) { border-top: 1px solid var(--result-line); padding-top: 1rem; }
+.guide-dialog-body p { color: #474155; line-height: 1.6; }
+
+@media (max-width: 36rem) {
+  .chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .chat-form .button { padding-inline: .85rem; }
+  .chat-messages article { max-width: 95%; }
+  .setup-assist { padding: .85rem; }
+  .guide-dialog-header, .guide-dialog-body { padding-inline: 1rem; }
+}

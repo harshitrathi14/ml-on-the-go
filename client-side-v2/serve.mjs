@@ -9,6 +9,7 @@ import { createPlanService, PlanError } from "./local-plan.mjs";
 
 const appDirectory = dirname(fileURLToPath(import.meta.url));
 const assets = ["index.html", "style.css", "app.mjs", "insights.mjs", "pipeline.worker.mjs", "report.mjs",
+  "workspace.css", "examples-ui.css", "results-ui.css", "hero-example.css", "hero-example.mjs",
   "demo.mjs", "model.mjs", "data.mjs", "onnx.mjs", "plan-ui.mjs", "access-ui.mjs", "setup-guide.mjs", "schema.mjs",
   "setup-assistant.mjs", "setup-assistant-ui.mjs", "setup-site-tools.mjs", "report-site-tools.mjs", "drivers.mjs",
   "recommendation.mjs", "validation-guidance.mjs", "cohort-view.mjs", "quick-insights.mjs", "action-findings.mjs", "test-roc.mjs", "sales-patterns.mjs", "smart-insights.mjs", "prediction-intelligence.mjs", "intelligence-ui.mjs", "workbook.mjs",

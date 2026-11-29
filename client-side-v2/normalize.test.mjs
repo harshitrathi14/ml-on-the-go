@@ -85,3 +85,22 @@ test("one answer from a column with several answers becomes a yes/no event", () 
   const noSource = sheet(["amount"], [["1"]]);
   assert.equal(withDerivedOutcome(noSource, dataset.derived[0]), noSource);
 });
+
+test("a column of amounts becomes an event above a chosen level and is rebuilt in a new file", async () => {
+  const { countAbove, deriveNumberEvent, numberOutcomeColumns, typicalLevel, withDerivedOutcome } = await import("./normalize.mjs");
+  const rows = Array.from({length: 40}, (_, i) => ({bill: "B" + i, days_to_pay: String(i + 1)}));
+  const dataset = {name: "bills.csv", columns: ["bill", "days_to_pay"], rows};
+  const detected = {columns: [{name: "bill", type: "categorical", role: "identifier", unique: 40, missing: 0},
+    {name: "days_to_pay", type: "numeric", role: "predictor", unique: 40, missing: 0}]};
+  assert.deepEqual(numberOutcomeColumns(dataset, detected), ["days_to_pay"]);
+  assert.equal(typicalLevel(dataset, "days_to_pay"), 20);
+  assert.deepEqual(countAbove(dataset, "days_to_pay", 30), {above: 10, total: 40});
+  const made = deriveNumberEvent(dataset, "days_to_pay", 30);
+  assert.equal(made.name, "days_to_pay is above 30");
+  assert.equal(made.dataset.rows[29][made.name], "No");
+  assert.equal(made.dataset.rows[30][made.name], "Yes");
+  assert.equal(rows[0][made.name], undefined);
+  assert.throws(() => deriveNumberEvent(dataset, "days_to_pay", 38), /at least 10 entries/);
+  const fresh = withDerivedOutcome({name: "new.csv", columns: ["days_to_pay"], rows: [{days_to_pay: "45"}, {days_to_pay: "1,200"}, {days_to_pay: "12"}, {days_to_pay: ""}]}, made.dataset.derived[0]);
+  assert.deepEqual(fresh.rows.map(row => row[made.name]), ["Yes", "Yes", "No", ""]);
+});

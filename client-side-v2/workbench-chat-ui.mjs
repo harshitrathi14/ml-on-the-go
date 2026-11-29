@@ -42,8 +42,8 @@ export function mountWorkbenchChat({ getContext, getProvider }) {
     $("chat-share").open = false; $("chat-status").textContent = "";
     const source = ctx.data?.name;
     $("chat-context").textContent = source ? "Questions in this tab use " + source +
-      (ctx.report?.active ? " and the current model results." : ". You can explore it before training a model.") :
-      ctx.report?.active ? "Questions in this tab use the current model results." : "Open a spreadsheet, or ask how to get started.";
+      (ctx.report?.active ? " and your current results." : ". You can explore it before looking for warning signs.") :
+      ctx.report?.active ? "Questions in this tab use your current results." : "Open a spreadsheet, or ask how to get started.";
     $("chat-prompts").replaceChildren(...suggestedQuestions(ctx).map(text => {
       const chip = document.createElement("button"); chip.type = "button"; chip.className = "button secondary"; chip.textContent = text;
       chip.addEventListener("click", () => ask(text)); return chip;

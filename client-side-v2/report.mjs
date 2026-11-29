@@ -120,10 +120,12 @@ function findingsSection(report) {
   if (!section && report.active) section = '<section><h2>What you can try</h2><p>This check has no ranking of individual columns. Review a few past cases where the outcome happened and a few where it did not. Look for a process you could change, then record the outcomes after trying it on a small group.</p></section>';
   const prediction = report.predictionIntelligence;
   if (prediction?.cards?.length) {
-    const renderCard = item => '<section><h3>' + esc(item.title || 'A check to make next') + '</h3><p>' + esc(item.evidence) +
+    const renderCard = item => '<section><h3>' + esc(item.title || 'A check to make next') + '</h3>' +
+      (item.table?.rows?.length ? '<p>' + esc(item.summary || '') + '</p>' + htmlTable(item.table.headers, item.table.rows) + '<p>' : '<p>' + esc(item.evidence)) +
       '</p><h4>What you could try</h4><p>' + esc(item.action) + '</p><h4>How to tell</h4><p>' + esc(item.howToCheck) + '</p></section>';
     const [first, ...other] = prediction.cards;
-    section += '<section><h2>Where this prediction check needs attention</h2>' + renderCard(first) +
+    const meaning = report.active?.target ? '<p>Here “the event” means “' + esc(report.active.target) + '” recorded as “' + esc(report.active.positiveLabel) + '”.</p>' : '';
+    section += '<section><h2>Where this prediction check needs attention</h2>' + meaning + renderCard(first) +
       (other.length ? '<details><summary>See ' + other.length + ' more ' + (other.length === 1 ? 'check' : 'checks') + '</summary>' +
         other.map(renderCard).join('') + '</details>' : '') + '</section>';
   }
@@ -140,9 +142,9 @@ function findingsSection(report) {
       '<h4>What you could try</h4><p>' + esc(item.action) + '</p><h4>How to tell</h4><p>' + esc(item.howToCheck) + '</p></section>').join('');
     section += '<details><summary>More patterns worth checking in the spreadsheet</summary><p>These are comparisons in the opened records, not proof that one thing caused another.</p>' + cards + '</details>';
   }
-  const plain = plainValidation(report.active, report.setup, report.batch);
+  const plain = plainValidation(report.active, report.setup, report.batch, report.candidates?.length || 0);
   if (!plain) return section;
-  return section + '<details><summary>' + esc(plain.headline) + '</summary><p>' + esc(plain.intro) + '</p>' +
+  return section + [plain.versusGuessing, plain.workedOut].filter(Boolean).map(text => '<p>' + esc(text) + '</p>').join('') + '<details><summary>' + esc(plain.headline) + '</summary><p>' + esc(plain.intro) + '</p>' +
     (plain.counts.length ? htmlTable(["What happened", "Rows", "What it means"], plain.counts.map(c => [c.label, c.value, c.detail])) : '') +
     '<p>' + esc(plain.usefulness) + '</p><p>' + esc(plain.next) + '</p></details>';
 }

@@ -1,0 +1,158 @@
+/* Example shortcuts share their whole row as a keyboard and touch target. */
+#example-explorer .example-quick {
+  display: grid;
+  gap: 0;
+  margin: .8rem 0 .15rem;
+}
+#example-explorer .example-shortcut {
+  appearance: none;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: .85rem;
+  width: 100%;
+  padding: .72rem .2rem;
+  border: 0;
+  border-top: 1px solid #e5e3eb;
+  border-radius: 0;
+  background: transparent;
+  color: #222135;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+#example-explorer .example-shortcut:hover {
+  background-color: #f6f4fb;
+}
+#example-explorer .example-shortcut:focus-visible {
+  outline: 2px solid #5846b3;
+  outline-offset: 1px;
+  z-index: 1;
+}
+.case-copy {
+  display: grid;
+  gap: .1rem;
+}
+.case-category {
+  font-size: .8125rem;
+  font-weight: 600;
+  color: #59556c;
+}
+.case-question {
+  font-size: 1rem;
+  line-height: 1.33;
+  font-weight: 600;
+}
+.case-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: .7rem;
+}
+.case-icon i, .case-icon i::before, .case-icon i::after {
+  box-sizing: border-box;
+}
+.case-icon-bag {
+  background: #e7e1fa;
+  color: #514280;
+}
+.case-icon-bag i {
+  position: relative;
+  width: 1.18rem;
+  height: 1rem;
+  margin-top: .25rem;
+  border: 2px solid currentColor;
+  border-radius: 2px 2px 4px 4px;
+}
+.case-icon-bag i::before {
+  content: "";
+  position: absolute;
+  width: .6rem;
+  height: .62rem;
+  inset: -.51rem 0 auto;
+  margin: auto;
+  border: 2px solid currentColor;
+  border-bottom: 0;
+  border-radius: .4rem .4rem 0 0;
+}
+.case-icon-loaf {
+  background: #ffe2cc;
+  color: #86451d;
+}
+.case-icon-loaf i {
+  position: relative;
+  width: 1.52rem;
+  height: .85rem;
+  border: 2px solid currentColor;
+  border-radius: 55% 55% 32% 32%;
+  transform: rotate(-25deg);
+}
+.case-icon-loaf i::before, .case-icon-loaf i::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: .31rem;
+  background: currentColor;
+  border-radius: 1px;
+  transform: rotate(-19deg);
+}
+.case-icon-loaf i::before { left: .39rem; }
+.case-icon-loaf i::after { left: .74rem; }
+.case-icon-receipt {
+  background: #d9eee5;
+  color: #2f6753;
+}
+.case-icon-receipt i {
+  position: relative;
+  width: .96rem;
+  height: 1.25rem;
+  border: 2px solid currentColor;
+  border-radius: 1px;
+  transform: rotate(6deg);
+}
+.case-icon-receipt i::before, .case-icon-receipt i::after {
+  position: absolute;
+  content: "";
+  left: .12rem;
+  top: .23rem;
+  width: .44rem;
+  height: 2px;
+  background: currentColor;
+}
+.case-icon-receipt i::after {
+  top: .54rem;
+  width: .31rem;
+}
+#example-explorer > .guide-details {
+  border-top: 1px solid #e5e3eb;
+  margin-top: 0;
+  padding-top: .65rem;
+}
+@media (min-width: 840px) {
+  #example-explorer .example-quick {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .85rem;
+    margin: 1.15rem 0 .85rem;
+  }
+  #example-explorer .example-shortcut {
+    align-content: start;
+    align-items: start;
+    grid-template-columns: 1fr;
+    gap: .8rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid #e1deea;
+    border-radius: .85rem;
+  }
+  #example-explorer .example-shortcut:where(:hover, :focus-visible) {
+    border-color: #9b8bce;
+  }
+  #example-explorer > .guide-details {
+    border-top: 0;
+    padding-top: .15rem;
+  }
+  .case-question {
+    font-size: 1.07rem;
+  }
+}

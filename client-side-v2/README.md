@@ -2,6 +2,14 @@
 
 Open a CSV or Excel workbook (.xlsx) on your phone or laptop, or try a fictional spreadsheet. Read what happened, what you could try, and how to check whether it helped. The on-device intelligence looks for supported changes over time, unusual periods, group differences, concentration and data gaps. A sales sheet can additionally examine seasons, weekdays, discounts, basket size and customer or product mix when those fields are present. If the sheet includes an outcome such as “Paid late?”, the portal can compare prediction methods, show which columns mattered most, find recurring misses and explain review-list trade-offs. Open **My findings** for the results, **Ask a question** for a follow-up, or **Check new entries** to apply the result to another file. Download anything you want to keep before closing the tab.
 
+## What this project is for
+
+Machine learning for people who have never heard the term. Someone who keeps a sheet of bills, sales or visits should be able to use it for daily work without learning any of its vocabulary. Three rules follow, and changes are held to them.
+
+- **Machine learning is the engine.** A prediction comes from methods fitted to the person's own past records and scored on records set aside from fitting. A chatbot reading the same sheet writes an answer; this portal measures one, and the same file and choices give the same numbers. ChatGPT is optional and only ever explains results the engine produced.
+- **The person never has to know the vocabulary.** The first screen of every tab uses everyday words, and `plain-language.test.mjs` fails the build when a term such as model, training or threshold appears there. The standard terms and figures stay available under sections marked **For experts**.
+- **The defaults do the work.** Messy amounts, dates and answers are tidied, the event is suggested, three methods are compared and one is recommended. Every result says how many real events it caught and missed, whether that beats picking at random, and how it was worked out.
+
 ## Run the personal edition
 
 Install Node.js 22.12 or newer, then run these commands in this folder.
@@ -21,7 +29,7 @@ Use files up to 32 MiB. For Excel files with multiple sheets, select the sheet t
 
 The portal reads sheets the way people keep them. Amounts such as `₹1,200`, `Rs. 500`, `(300)` or `45%` become numbers, placeholders such as `N/A` in a number column become blanks, and dates such as `15/03/2025`, `15 Mar 2025` or `March 15, 2025` become ISO dates. A date like `03/04/2025` is read day first unless the column proves otherwise, and one button switches an undecided column to month first. Answers typed in different ways, such as `Yes`, `yes` and `YES`, are merged. **We tidied N columns** lists every change. The predictions CSV contains the tidied values.
 
-A column with three to twelve answers, such as Paid, Late and Unpaid, can also be used: open **My column has more than two answers**, choose the answer to look for, and the portal adds a yes/no column for it and leaves the original column out of the inputs.
+A sheet without a yes/no column can still be used. Open **My sheet has no yes/no column**. For a column of numbers, such as days to pay, choose the level that counts as the event (the middle value is suggested) and the portal adds a yes/no column for entries above it. A column with three to twelve answers, such as Paid, Late and Unpaid, works the same way: choose the answer to look for, and the portal adds a yes/no column for it and leaves the original column out of the inputs.
 
 Download the training template in **My spreadsheet** for a complete synthetic example. Use one header row with unique column names, one observation per subsequent row and one column containing the observed outcome. For example, each row might represent a customer account at month end, and the outcome might record whether that account closed within the next 30 days. Include both observed outcomes in the training data.
 

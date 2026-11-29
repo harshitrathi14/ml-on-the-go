@@ -421,3 +421,11 @@ main[data-section="score"] .intro h1, main[data-section="report"] .intro h1 { fo
 @media (prefers-reduced-motion: reduce) { .run-progress::-webkit-progress-value { transition: none; } }
 @media print { .keep-result, .saved-result, .review-list input, .chart-table { display: none; } }
 @media (max-width: 640px) { .chart-axis { font-size: 17px; } }
+
+.finding-table { margin: .5rem 0 .7rem; }
+.finding-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.finding-table th, .finding-table td { padding: .4rem .6rem; text-align: start; border-bottom: 1px solid var(--border); vertical-align: top; }
+.finding-table thead th { font-size: .85rem; font-weight: 600; color: var(--muted, #555); }
+.finding-table tbody th { font-weight: 600; white-space: nowrap; }
+
+.plain-proof { max-width: 78ch; margin: .5rem 0; }

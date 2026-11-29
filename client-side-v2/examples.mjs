@@ -153,10 +153,37 @@ export function mountExamples(container,{onTry}) {
   const doc=container.ownerDocument;
   const shortcuts=doc.createElement("div");
   shortcuts.className="example-quick";
-  for (const id of ["shop-sales","bakery-waste","late-invoices"]) {
-    const example=examples.find(item=>item.id===id), choice=doc.createElement("button");
-    choice.type="button"; choice.className="button secondary example-shortcut"; choice.textContent=example.question;
-    choice.addEventListener("click",()=>{ select.value=id; update(); onTry(exampleData(id)); });
+  const featured = [
+    ["shop-sales", "Shop sales", "bag"],
+    ["bakery-waste", "Bakery", "loaf"],
+    ["late-invoices", "Invoices", "receipt"],
+  ];
+  for (const [id, category, symbol] of featured) {
+    const example = examples.find(item => item.id === id);
+    const choice = doc.createElement("button");
+    choice.type = "button";
+    choice.className = "example-shortcut";
+    choice.setAttribute("aria-label", example.question);
+
+    const icon = doc.createElement("span");
+    icon.className = "case-icon case-icon-" + symbol;
+    icon.setAttribute("aria-hidden", "true");
+    icon.append(doc.createElement("i"));
+    const copy = doc.createElement("span");
+    copy.className = "case-copy";
+    const topic = doc.createElement("span");
+    topic.className = "case-category";
+    topic.textContent = category;
+    const question = doc.createElement("span");
+    question.className = "case-question";
+    question.textContent = example.question;
+    copy.append(topic, question);
+    choice.append(icon, copy);
+    choice.addEventListener("click", () => {
+      select.value = id;
+      update();
+      onTry(exampleData(id));
+    });
     shortcuts.append(choice);
   }
   const disclosure=doc.createElement("details"), title=doc.createElement("summary");

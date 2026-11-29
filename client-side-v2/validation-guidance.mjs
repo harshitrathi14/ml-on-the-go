@@ -126,7 +126,19 @@ const pct = value => (100 * value).toLocaleString("en-US",{maximumFractionDigits
 const nfmt = value => Number(value.toFixed(3)).toLocaleString("en-US",{maximumFractionDigits:3});
 const absent = "There is not enough information in these rows to calculate this number.";
 
-export function plainValidation(active, setup, batch) {
+// Says in everyday words how the result was produced. This is what separates a check that
+// learned from the visitor's own records from an answer that was only written.
+function workedOut(active, methods) {
+  const learned = active.metrics?.train?.count, checked = active.metrics?.test?.count;
+  if (!(learned > 0) || !(checked > 0)) return "";
+  const whole = value => value.toLocaleString("en-US");
+  return "How this was worked out: the check studied " + whole(learned) + " of your past entries and learned what usually came before the event. It then made a prediction for " +
+    whole(checked) + " other past entries it had not seen, and those predictions were compared with what really happened." +
+    (methods > 1 ? " " + (methods === 2 ? "Two" : methods === 3 ? "Three" : whole(methods)) + " ways of learning were tried on the same entries." : "") +
+    " Nothing here is a guess written by a chatbot: opening the same file with the same choices gives the same numbers.";
+}
+
+export function plainValidation(active, setup, batch, methods = 0) {
   if (!active) return null;
   const fitted = Boolean(active.metrics);
   const part = fitted ? active.metrics?.test : batch?.metrics;
@@ -135,12 +147,22 @@ export function plainValidation(active, setup, batch) {
   const event = "“" + active.positiveLabel + "” recorded for “" + target + "”";
   const support = classCounts(part);
   if (!support || !part.count) return {event, headline:"How reliable was this check?", intro:"This check looks for " + event + ".",
-    counts:[],usefulness:"There are no checked rows with known answers to show how often it gets this outcome right.",
+    counts:[],versusGuessing:"",workedOut:"",usefulness:"There are no checked rows with known answers to show how often it gets this outcome right.",
     next:"Add a separate file with known answers, then check its predictions against what actually happened.", translations:[]};
   const m=part.confusion;
   const counts=[{label:"Caught",value:m.tp,detail:"flagged and really happened"},
     {label:"Missed",value:m.fn,detail:"happened without a flag"},
     {label:"False alarms",value:m.fp,detail:"flagged but did not happen"}];
+  const flagged = m.tp + m.fp, byChance = flagged * support.positives / part.count;
+  let versusGuessing = "";
+  if (flagged && support.positives && support.negatives) {
+    const chance = byChance < 10 ? Number(byChance.toFixed(1)).toLocaleString("en-US") : Math.round(byChance).toLocaleString("en-US");
+    versusGuessing = "Is it better than guessing? The check flagged " + flagged.toLocaleString("en-US") + " of these " + part.count.toLocaleString("en-US") +
+      " entries and " + m.tp.toLocaleString("en-US") + (m.tp === 1 ? " was a real event." : " were real events.") + " Picking " + flagged.toLocaleString("en-US") +
+      " at random would be expected to find about " + chance + "." +
+      (m.tp >= byChance + 2 && m.tp >= 1.25 * byChance ? "" : m.tp > byChance ? " That is only a little better than picking at random, so treat the flags as a rough guide." :
+        " That is no better than picking at random, so do not rely on these flags yet.");
+  }
   let usefulness;
   if (!score(part.auc)) usefulness="To test how well the results are ordered, the checked rows need examples where the outcome happened and where it did not.";
   else {
@@ -182,5 +204,5 @@ export function plainValidation(active, setup, batch) {
   const headline = "How reliable was it? Caught " + m.tp + " of " + support.positives + ", missed " + m.fn +
     " and raised " + m.fp + (m.fp === 1 ? " false alarm." : " false alarms.");
   return {event, headline, intro:"On "+part.count.toLocaleString("en-US")+" "+source+", "+support.positives.toLocaleString("en-US")+" had "+event+".",
-    counts,usefulness,next,translations};
+    counts,usefulness,next,translations,versusGuessing,workedOut:fitted ? workedOut(active, methods) : ""};
 }

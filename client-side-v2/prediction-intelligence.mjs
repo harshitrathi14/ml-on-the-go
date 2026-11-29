@@ -178,20 +178,27 @@ function chances(records, cutoff) {
   const bands = [emptyCounts(), emptyCounts(), emptyCounts(), emptyCounts()];
   for (const record of records) add(bands[Math.min(3, Math.floor(record.score * 4))], record, cutoff);
   const labels = ["under 25%", "25% to under 50%", "50% to under 75%", "75% to 100%"];
-  const sentences = [];
+  const sentences = [], rows = [];
   let largestGap = 0;
   for (const [i, band] of bands.entries()) {
     if (band.count < minimumGroup) continue;
-    const average = band.scoreSum / band.count, actual = band.events / band.count;
-    largestGap = Math.max(largestGap, Math.abs(average - actual));
+    const average = band.scoreSum / band.count, actual = band.events / band.count, gap = average - actual;
+    largestGap = Math.max(largestGap, Math.abs(gap));
     sentences.push("In the " + labels[i] + " range, the average prediction was " + percent(average) +
       " and the event happened in " + band.events + " of " + band.count + " entries (" + percent(actual) + ").");
+    rows.push([labels[i][0].toUpperCase() + labels[i].slice(1), band.count.toLocaleString("en"), percent(average),
+      band.events.toLocaleString("en") + " of " + band.count.toLocaleString("en") + " (" + percent(actual) + ")",
+      Math.abs(gap) < .05 ? "Close" : "Estimate " + points(Math.abs(gap)) + " points too " + (gap > 0 ? "high" : "low")]);
   }
   if (!sentences.length) return {};
-  return {gap: largestGap, finding: card("chances", "Did the predicted chances match what happened?", sentences.join(" "),
+  const finding = card("chances", "Did the predicted chances match what happened?", sentences.join(" "),
     largestGap >= .15 ? "Use the chance ranges as a rough guide until you check the size of this difference on fresh entries." :
       "Keep tracking the average predicted chance alongside the share that actually happens in each range.",
-    "For each range with enough completed entries, compare the average prediction with the number of events divided by the number of entries.")};
+    "For each range with enough completed entries, compare the average prediction with the number of events divided by the number of entries.");
+  // The same numbers as `evidence`, laid out for screens and reports that can show a table.
+  finding.summary = "Past entries are grouped by the chance the check gave them. When the check is well tuned, the estimated chance and how often it really happened are close.";
+  finding.table = {headers: ["Chance the check gave", "Past entries in this group", "Average estimated chance", "How often it really happened", "How close"], rows};
+  return {gap: largestGap, finding};
 }
 
 function cutoffOptions(records, cutoff, current) {

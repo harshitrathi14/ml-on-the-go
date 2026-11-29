@@ -46,8 +46,9 @@ test("suggested questions and next steps reflect the open sheet and available mo
   assert.match(first,/highest sales/);
   assert.match(answerLocally(first,ctx),/105 USD on 2025-03-02/);
   assert.match(answerLocally("What could I try next?",ctx),/orders/);
-  assert.ok(!suggestedQuestions(ctx).some(q=>q.includes("model")));
-  assert.ok(suggestedQuestions({report:{active:{}}}).some(q=>q.includes("model")));
+  assert.ok(!suggestedQuestions(ctx).some(q=>q.includes("method")));
+  assert.ok(suggestedQuestions({report:{active:{}}}).some(q=>q.includes("method")));
+  assert.ok(!suggestedQuestions({report:{active:{}}}).some(q=>/\bmodel\b/.test(q)));
 });
 
 test("practical questions reuse the run's leading supported factor, proposed action and way to check it",()=>{
