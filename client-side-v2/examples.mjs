@@ -20,7 +20,7 @@ const examples = [
       const units=integer(1,4) + (month===11 ? 3 : month===10 ? 1 : 0) + (customer==="Member" ? 1 : 0);
       const price=integer(9,21) + (location==="Station Road" ? 4 : 0);
       return {sale_date:date.toISOString().slice(0,10), location, buyer_age:integer(19,79),customer_type:customer,
-        discount_pct:discount,units_sold:units,sales_amount:money(units*price*(1-discount/100)),currency:"USD"};
+        discount_pct:discount,units_sold:units,sales_amount:money(units*price*(1-discount/100)),currency:"INR"};
     },
   },
   {
